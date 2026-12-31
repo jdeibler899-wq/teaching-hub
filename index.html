@@ -8,8 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Teaching">
 <title>Teaching Hub</title>
 <style>
-:root{--bg:#fff;--fg:#1b1d21;--muted:#636872;--line:#e4e5e8;--soft:#f4f5f6;--accent:#1f5fbf;--on:#fff;--danger:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#15171a;--fg:#eceef1;--muted:#9ba1ab;--line:#2c2f35;--soft:#202328;--accent:#8ab4ff;--on:#10131a;--danger:#ff8a80}}
+:root{--bg:#efe6d3;--paper:#fffdf8;--fg:#2b241a;--muted:#6b5d45;--line:#ddceae;--soft:#f6efdf;--accent:#7a5523;--on:#fffdf8;--danger:#a3271d;--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cg fill='%23f7efdd' stroke='%23a98d5c' stroke-width='2'%3E%3Crect x='2' y='1' width='196' height='12'/%3E%3Cpath d='M14 13H186V32H14Z'/%3E%3Ccircle cx='24' cy='34' r='20'/%3E%3Ccircle cx='176' cy='34' r='20'/%3E%3Cpath fill='none' d='M24 34a5 5 0 1 1 6 5a11 11 0 1 1 4-17M176 34a5 5 0 1 0-6 5a11 11 0 1 0-4-17'/%3E%3Crect x='40' y='44' width='120' height='12'/%3E%3C/g%3E%3C/svg%3E");color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,sans-serif}
 .page{max-width:1200px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 48px}
@@ -52,7 +51,6 @@ dialog form{display:flex;flex-direction:column;gap:12px}
 .empty{padding:64px 0;text-align:center}
 .error{color:var(--danger)}
 [hidden]{display:none!important}
-#sync{margin-left:auto;height:auto;padding:6px 0;font-size:14px}
 .plan .step{display:grid;grid-template-columns:90px minmax(0,2fr) minmax(0,1fr) 40px;gap:8px;margin-bottom:8px;align-items:start}
 .plan textarea,.text textarea{height:auto;resize:vertical}
 .text{margin-top:8px;max-width:800px}
@@ -61,9 +59,36 @@ dialog form{display:flex;flex-direction:column;gap:12px}
  .plan .step{grid-template-columns:minmax(0,1fr) 40px;border-bottom:1px solid var(--line);padding-bottom:8px}.plan .step textarea{grid-column:1}.plan .step button{grid-column:2;grid-row:1}
  .month .day{min-height:0}.month .day.blank,.month .day.none{display:none}
 }
+/* Classical theme: marble columns, white and tan */
+body{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:17px;line-height:1.55;padding:0 96px 0 224px}
+h1,h2,nav a,#sync{font-family:Optima,"Iowan Old Style",Palatino,serif;letter-spacing:.04em}
+h1{font-weight:600}h2{border-bottom:3px double var(--line);padding-bottom:4px}
+.page{background:var(--paper);min-height:100vh;border-inline:1px solid var(--line);padding-top:28px;padding-inline:28px}
+#nav,.pillar{position:fixed;top:0;bottom:0;background:repeating-linear-gradient(90deg,#e9dcc3 0,#fbf6ea 9px,#fffdf7 13px,#dccaa8 20px,#e9dcc3 22px);border-inline:3px solid #cdb68c}
+#nav{left:16px;width:192px;margin:0;display:flex;flex-direction:column;gap:14px;padding:96px 14px 76px;overflow:auto}
+.pillar{right:16px;width:64px}
+#nav::before,#nav::after,.pillar::before,.pillar::after{content:"";position:fixed;height:64px;background:var(--cap) center/100% 100% no-repeat}
+#nav::before,#nav::after{left:6px;width:212px}.pillar::before,.pillar::after{right:6px;width:84px}
+#nav::before,.pillar::before{top:0}
+#nav::after,.pillar::after{bottom:0;height:52px;transform:scaleY(-1)}
+#nav a,#sync{display:block;flex:none;text-align:center;background:var(--paper);color:var(--fg);border:1px solid #b79c6c;outline:1px solid #b79c6c;outline-offset:3px;border-radius:2px;padding:12px 6px;text-transform:uppercase;font-size:15px;height:auto;margin:0}
+#nav a[aria-current]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+#sync{margin-top:auto;font-size:12px;color:var(--muted)}
+button,input,select,textarea,.btn{border:1px solid var(--line);border-radius:3px}
+.quiet{border-color:transparent}
+.lesson{border-radius:2px;border-top:4px solid #b79c6c}
+.day.today h3{font-weight:700}
+dialog{border:3px double #b79c6c;border-radius:4px}
+@media(max-width:900px){
+ body{padding:0}.pillar{display:none}.page{border:0;padding-inline:16px}
+ #nav{position:static;width:auto;flex-direction:row;flex-wrap:wrap;gap:10px;padding:14px;border-width:0 0 3px}
+ #nav::before,#nav::after{display:none}
+ #nav a{flex:1}#sync{margin:0 0 0 auto;width:100%}
+}
 </style>
 </head>
 <body>
+<div class="pillar" aria-hidden="true"></div>
 <div class="page">
 <nav id="nav"><a href="#calendar">Calendar</a><a href="#topics">Topics</a><a href="#tools">Tools</a><button class="quiet" id="sync" data-act="sync">Set up sync</button></nav>
 <main id="main"></main>
@@ -303,10 +328,25 @@ document.addEventListener("input",e=>{
  if(e.target.id==="search"){r.q.set("search",e.target.value);r.q.delete("show");history.replaceState(null,"","#topics?"+r.q);list(r.q)}
  if(e.target.id==="names"){const all=store.get("names",{});all[r.q.get("class")||"Block 1"]=e.target.value;store.set("names",all)}
 });
+// An updates file only adds: it never replaces writing or links already there.
+function fill(updates){
+ let n=0;
+ for(const u of updates){
+  const l=lessons.find(x=>x.id===u.id);if(!l)continue;
+  let changed=false;
+  if(u.plan&&!l.plan?.length){l.plan=u.plan;changed=true}
+  for(const k of ["notes","reflection"])if(u[k]&&!(l[k]||"").includes(u[k])){l[k]=l[k]?l[k]+"\n\n"+u[k]:u[k];changed=true}
+  for(const k of u.links||[])if(!l.links.some(x=>x.url===k.url)){l.links.push(k);changed=true}
+  if(changed){l.updated=Date.now();n++}
+ }
+ save();return n;
+}
 $("#file").addEventListener("change",async e=>{
  const f=e.target.files[0];e.target.value="";if(!f)return;
  try{
-  const data=JSON.parse(await f.text()).lessons;
+  const file=JSON.parse(await f.text());
+  if(Array.isArray(file.updates)){alert(`Added writing to ${fill(file.updates)} lessons.`);return render()}
+  const data=file.lessons;
   if(!Array.isArray(data)||!data.every(l=>l.id&&l.title&&Array.isArray(l.links)))throw 0;
   if(lessons.length&&!confirm("Replace all lessons on this device with this file?"))return;
   lessons=data.map(l=>({...l,updated:Date.now()}));save();render();
