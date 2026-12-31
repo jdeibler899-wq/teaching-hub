@@ -8,89 +8,88 @@
 <meta name="apple-mobile-web-app-title" content="Teaching">
 <title>Teaching Hub</title>
 <style>
-:root{--bg:#efe6d3;--paper:#fffdf8;--fg:#2b241a;--muted:#6b5d45;--line:#ddceae;--soft:#f6efdf;--accent:#7a5523;--on:#fffdf8;--danger:#a3271d;--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cg fill='%23f7efdd' stroke='%23a98d5c' stroke-width='2'%3E%3Crect x='2' y='1' width='196' height='12'/%3E%3Cpath d='M14 13H186V32H14Z'/%3E%3Ccircle cx='24' cy='34' r='20'/%3E%3Ccircle cx='176' cy='34' r='20'/%3E%3Cpath fill='none' d='M24 34a5 5 0 1 1 6 5a11 11 0 1 1 4-17M176 34a5 5 0 1 0-6 5a11 11 0 1 0-4-17'/%3E%3Crect x='40' y='44' width='120' height='12'/%3E%3C/g%3E%3C/svg%3E");color-scheme:light}
+:root{--bg:#fffefb;--stone:#f6f1e6;--fg:#28231b;--muted:#6b6151;--line:#e7dfcf;--ink:#3b3226;--danger:#a3271d;--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 64' %3E%3Cg fill='%23eadfc8' stroke='%23b9a57e' stroke-width='1.5'%3E%3Cpath d='M4 23H196Q190 46 176 50H24Q10 46 4 23Z'/%3E%3Crect x='1' y='1' width='198' height='22'/%3E%3Crect x='14' y='50' width='172' height='12'/%3E%3C/g%3E%3C/svg%3E");--base:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 64' %3E%3Cg fill='%23eadfc8' stroke='%23b9a57e' stroke-width='1.5'%3E%3Crect x='10' y='2' width='180' height='14' rx='7'/%3E%3Crect x='6' y='16' width='188' height='18'/%3E%3Crect x='1' y='34' width='198' height='29'/%3E%3C/g%3E%3C/svg%3E");--shaft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath fill='%23f3ebda' d='M18 0h164v10H18z'/%3E%3Cpath fill='%23ddcfb2' d='M34.9 0h6.6v10h-6.6z'/%3E%3Cpath fill='%23ddcfb2' d='M58.3 0h6.6v10h-6.6z'/%3E%3Cpath fill='%23ddcfb2' d='M81.7 0h6.6v10h-6.6z'/%3E%3Cpath fill='%23ddcfb2' d='M105.2 0h6.6v10h-6.6z'/%3E%3Cpath fill='%23ddcfb2' d='M128.6 0h6.6v10h-6.6z'/%3E%3Cpath fill='%23ddcfb2' d='M152.0 0h6.6v10h-6.6z'/%3E%3Cpath fill='%23ddcfb2' d='M175.4 0h6.6v10h-6.6z'/%3E%3C/svg%3E");color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,sans-serif}
-.page{max-width:1200px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 48px}
-nav{display:flex;gap:24px;margin-bottom:24px}
-nav a{color:var(--muted);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
-nav a[aria-current]{color:var(--fg);border-color:var(--fg)}
-h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}
-a{color:var(--accent)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
-.bar h1{margin:0 8px 0 0;min-width:11ch}.push{margin-left:auto}
-button,input,select,textarea,.btn{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:8px;padding:0 12px;height:40px}
-textarea{height:220px;padding:10px 12px;width:100%}
-button,.btn,select{cursor:pointer}
-.primary{background:var(--accent);color:var(--on)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;padding:0 76px 0 188px}
+.page{padding:24px 28px 64px}
+.column{position:fixed;top:0;bottom:0;background:var(--cap) top/100% auto no-repeat,var(--base) bottom/100% auto no-repeat,var(--shaft) top/100% 10px repeat-y}
+#nav{left:14px;width:160px;display:flex;flex-direction:column;gap:8px;padding:76px 13px 72px;overflow:auto}
+#pillar{right:14px;width:48px;--shaft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath fill='%23f3ebda' d='M18 0h164v10H18z'/%3E%3Cpath fill='%23ddcfb2' d='M47.5 0h11.5v10h-11.5z'/%3E%3Cpath fill='%23ddcfb2' d='M88.5 0h11.5v10h-11.5z'/%3E%3Cpath fill='%23ddcfb2' d='M129.5 0h11.5v10h-11.5z'/%3E%3Cpath fill='%23ddcfb2' d='M170.5 0h11.5v10h-11.5z'/%3E%3C/svg%3E")}
+#nav a,#sync{display:flex;align-items:center;justify-content:center;flex:none;height:44px;padding:0 6px;background:var(--bg);color:var(--fg);text-decoration:none;border-radius:4px}
+#nav a[aria-current]{background:var(--ink);color:var(--bg)}
+#sync{margin-top:auto;font-size:14px;color:var(--muted);line-height:1.15}
+h1,h2,h3{font-weight:600;margin:0}h1{font-size:26px}h2{font-size:18px}h3{font-size:16px}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--stone);border:0;border-radius:4px;padding:0 12px;height:40px}
+button,select{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+textarea{width:100%;padding:8px 12px;height:auto;resize:none;field-sizing:content;display:block}
+.primary{background:var(--ink);color:var(--bg)}
 .quiet{background:none;color:var(--muted)}
-[aria-pressed=true]{background:var(--fg);color:var(--bg)}
-.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 12px}
-.day h3{font-size:14px;font-weight:500;color:var(--muted);margin:8px 0}
-.day.today h3{color:var(--accent)}
-.lesson{display:block;background:var(--soft);border-radius:8px;padding:10px 12px;margin-bottom:8px;color:var(--fg);text-decoration:none}
-.lesson small{display:block;color:var(--muted)}
-.month .day{min-height:96px}.month .lesson{font-size:13px;padding:6px 8px;margin-bottom:4px}
-.month .lesson span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.month .lesson small{font-size:11px}
-.row{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);min-height:48px}
-.row a{flex:1;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;color:var(--fg);text-decoration:none}
-.row a::after{content:"›";color:var(--muted);font-size:20px}
-.row a span:first-child{flex:1}
+[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.bar h1{margin-right:8px;min-width:11ch}.push{margin-left:auto}
 .meta{color:var(--muted);font-size:14px}
-.fields{display:flex;flex-wrap:wrap;gap:16px;margin-top:32px}
+.course{color:color-mix(in srgb,var(--c) 72%,#000)}
+.tint{background:color-mix(in srgb,var(--c) 27%,#fff)}
+.lesson{display:block;border-radius:4px;padding:10px 12px;text-decoration:none;line-height:1.3}
+.lesson:hover h3,.row a:hover span:first-child{text-decoration:underline}
+.lesson small{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:8px;font-size:14px;margin-bottom:4px}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 12px}
+.day>h2{font-size:15px;color:var(--muted);padding:4px 0 8px}
+.day .lesson{margin-bottom:8px}
+.today{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;color:var(--fg)!important}
+.month .day{min-height:88px}.month h3{font-size:14px;font-weight:400}.month .lesson{padding:5px 8px;margin-bottom:4px}.month small{display:none}.month .lesson h3{color:color-mix(in srgb,var(--k) 72%,#000)}
+.month .lesson h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lanes{display:grid;grid-template-columns:96px repeat(5,minmax(0,1fr));gap:12px}
+.lanes>h2{font-size:15px;color:var(--muted)}.lanes>.course{color:color-mix(in srgb,var(--c) 72%,#000);padding-top:10px;font-size:18px}
+.lanes .long{grid-column:span var(--n);min-height:200px;display:flex;flex-direction:column;gap:8px}.lanes .lesson{flex:1}
+.row{display:flex;align-items:center;border-bottom:1px solid var(--line);min-height:44px}
+.row a{flex:1;display:flex;gap:12px;align-items:center;padding:9px 0;text-decoration:none}
+.row a span:first-child{flex:1}.row a::after{content:"›";color:var(--muted);font-size:20px;line-height:1}
+.unit{display:flex;align-items:center;justify-content:space-between;border-radius:4px;padding:4px 4px 4px 12px;margin-top:24px}
+.unit button{background:none}
+.coursehead{display:flex;align-items:center;gap:8px;margin-top:40px}.coursehead:first-child{margin-top:0}.coursehead+.unit{margin-top:8px}
+.coursehead h2{font-size:24px}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.swatches button{height:56px;font-size:14px;background:color-mix(in srgb,var(--c) 22%,#fff);border-bottom:14px solid var(--c)}
+.swatches [aria-pressed=true]{color:var(--fg);outline:3px solid var(--ink)}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:start}
+.title{border-radius:4px;padding:14px 16px;margin-bottom:24px}.title p{margin:0 0 2px;display:flex;gap:16px}
+.detail h2{margin:0 0 8px}.detail section{margin-bottom:32px}
+.step{display:grid;grid-template-columns:84px minmax(0,2fr) minmax(0,1fr) 40px;gap:4px;border-bottom:1px solid var(--line);padding:4px 0}
+.step textarea,.text textarea{background:none;padding:8px}.step textarea:hover,.text textarea:hover,.step textarea:focus,.text textarea:focus{background:var(--stone)}
+.text textarea{background:var(--stone);padding:10px 12px}
+.step.head textarea{font-weight:600}.step.head{grid-template-columns:1fr 40px;padding-top:16px}
 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
-label input,label select{color:var(--fg);font-size:16px}
-.cols{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px}
-.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px;align-content:start}
-.groups ul{list-style:none;margin:0;padding:0;font-size:20px}
-.big{font-size:40px;font-weight:600;font-variant-numeric:tabular-nums;min-height:58px;margin:16px 0}
-dialog{border:0;border-radius:12px;background:var(--bg);color:var(--fg);padding:20px;width:min(420px,92vw)}
-dialog::backdrop{background:#0008}
-dialog form{display:flex;flex-direction:column;gap:12px}
+label{min-width:0}.fields input{padding:0 8px}label input,label select,label textarea{min-width:0;color:var(--fg);font-size:16px;width:100%}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fields label:last-child{grid-column:span 2}
+.cols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px}
+.cols .bar{align-items:end}.cols textarea{min-height:240px}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:24px}
+.groups ul{list-style:none;margin:4px 0 0;padding:0;font-size:20px}
+.big{font-size:72px;font-weight:600;font-variant-numeric:tabular-nums;min-height:104px;margin:8px 0}
+dialog{border:0;border-radius:6px;background:var(--bg);color:var(--fg);padding:24px;width:min(440px,92vw)}
+dialog::backdrop{background:#0007}dialog form{display:flex;flex-direction:column;gap:14px}dialog h1{font-size:20px}
 .empty{padding:64px 0;text-align:center}
-.error{color:var(--danger)}
 [hidden]{display:none!important}
-.plan .step{display:grid;grid-template-columns:90px minmax(0,2fr) minmax(0,1fr) 40px;gap:8px;margin-bottom:8px;align-items:start}
-.plan textarea,.text textarea{height:auto;resize:vertical}
-.text{margin-top:8px;max-width:800px}
-@media(max-width:760px){
- .days,.cols{grid-template-columns:1fr}
- .plan .step{grid-template-columns:minmax(0,1fr) 40px;border-bottom:1px solid var(--line);padding-bottom:8px}.plan .step textarea{grid-column:1}.plan .step button{grid-column:2;grid-row:1}
- .month .day{min-height:0}.month .day.blank,.month .day.none{display:none}
-}
-/* Classical theme: marble columns, white and tan */
-body{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:17px;line-height:1.55;padding:0 96px 0 224px}
-h1,h2,nav a,#sync{font-family:Optima,"Iowan Old Style",Palatino,serif;letter-spacing:.04em}
-h1{font-weight:600}h2{border-bottom:3px double var(--line);padding-bottom:4px}
-.page{background:var(--paper);min-height:100vh;border-inline:1px solid var(--line);padding-top:28px;padding-inline:28px}
-#nav,.pillar{position:fixed;top:0;bottom:0;background:repeating-linear-gradient(90deg,#e9dcc3 0,#fbf6ea 9px,#fffdf7 13px,#dccaa8 20px,#e9dcc3 22px);border-inline:3px solid #cdb68c}
-#nav{left:16px;width:192px;margin:0;display:flex;flex-direction:column;gap:14px;padding:96px 14px 76px;overflow:auto}
-.pillar{right:16px;width:64px}
-#nav::before,#nav::after,.pillar::before,.pillar::after{content:"";position:fixed;height:64px;background:var(--cap) center/100% 100% no-repeat}
-#nav::before,#nav::after{left:6px;width:212px}.pillar::before,.pillar::after{right:6px;width:84px}
-#nav::before,.pillar::before{top:0}
-#nav::after,.pillar::after{bottom:0;height:52px;transform:scaleY(-1)}
-#nav a,#sync{display:block;flex:none;text-align:center;background:var(--paper);color:var(--fg);border:1px solid #b79c6c;outline:1px solid #b79c6c;outline-offset:3px;border-radius:2px;padding:12px 6px;text-transform:uppercase;font-size:15px;height:auto;margin:0}
-#nav a[aria-current]{background:var(--accent);color:var(--on);border-color:var(--accent)}
-#sync{margin-top:auto;font-size:12px;color:var(--muted)}
-button,input,select,textarea,.btn{border:1px solid var(--line);border-radius:3px}
-.quiet{border-color:transparent}
-.lesson{border-radius:2px;border-top:4px solid #b79c6c}
-.day.today h3{font-weight:700}
-dialog{border:3px double #b79c6c;border-radius:4px}
+@media(max-width:1100px){.detail{grid-template-columns:1fr;gap:0}}
 @media(max-width:900px){
- body{padding:0}.pillar{display:none}.page{border:0;padding-inline:16px}
- #nav{position:static;width:auto;flex-direction:row;flex-wrap:wrap;gap:10px;padding:14px;border-width:0 0 3px}
- #nav::before,#nav::after{display:none}
- #nav a{flex:1}#sync{margin:0 0 0 auto;width:100%}
+ body{padding:0}#pillar{display:none}.page{padding:16px}
+ #nav{position:sticky;bottom:auto;z-index:2;width:auto;flex-direction:row;padding:8px 16px;background:var(--stone);left:0}
+ #nav a,#sync{flex:1;margin:0;font-size:14px}
+}
+@media(max-width:700px){
+ .days,.cols,.lanes{grid-template-columns:minmax(0,1fr)}.lanes>.blank,.lanes>h2:not(.course){display:none}.lanes .long::before{content:attr(data-day);font-size:14px;color:var(--muted);margin-bottom:-4px}.lanes .long{grid-column:auto;min-height:0}
+ .month .day{min-height:0}.month .blank,.month .none{display:none}
+ .step{grid-template-columns:minmax(0,1fr) 40px}.step textarea{grid-column:1}.step button{grid-column:2;grid-row:1}
 }
 </style>
 </head>
 <body>
-<div class="pillar" aria-hidden="true"></div>
+<div class="column" id="pillar" aria-hidden="true"></div>
+<nav class="column" id="nav"><a href="#calendar">Calendar</a><a href="#topics">Lessons</a><a href="#tools">Tools</a><button id="sync" data-act="sync">Set up sync</button></nav>
 <div class="page">
-<nav id="nav"><a href="#calendar">Calendar</a><a href="#topics">Topics</a><a href="#tools">Tools</a><button class="quiet" id="sync" data-act="sync">Set up sync</button></nav>
 <main id="main"></main>
 </div>
 <input type="file" id="file" accept=".json,application/json" hidden>
@@ -105,7 +104,8 @@ const store={
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{alert("This browser could not save your change.")}}
 };
 let lessons=store.get("lessons",[]);
-const save=l=>{if(l)l.updated=Date.now();store.set("lessons",lessons);queueSync()};
+let colors=store.get("colors",{});
+const save=l=>{if(l)l.updated=Date.now();store.set("lessons",lessons);store.set("colors",colors);queueSync()};
 const REPO="jdeibler899-wq/teaching-data",API=`https://api.github.com/repos/${REPO}/contents/lessons.json`;
 let syncing=false,again=false,wait=null;
 const token=()=>store.get("th.token","");
@@ -120,6 +120,11 @@ function merge(mine,theirs){
  for(const l of mine){const t=out.get(l.id);if(!t||(l.updated||0)>(t.updated||0))out.set(l.id,l)}
  return [...out.values()];
 }
+const mergeColors=(mine,theirs)=>{
+ const out={...theirs};
+ for(const k in mine)if(!out[k]||mine[k].updated>out[k].updated)out[k]=mine[k];
+ return out;
+};
 async function sync(){
  if(!token())return;
  if(syncing){again=true;return}
@@ -127,17 +132,17 @@ async function sync(){
  try{
   for(let tries=0;;tries++){
    const res=await gh(API);
-   let sha,theirs=[];
+   let sha,theirs=[],theirColors={};
    if(res.ok){
     const file=await res.json();sha=file.sha;
     const content=file.content||(await (await gh(file.git_url)).json()).content;
-    theirs=JSON.parse(unb64(content)).lessons;
+    const data=JSON.parse(unb64(content));theirs=data.lessons;theirColors=data.colors||{};
    }else if(res.status!==404)throw res.status;
-   const merged=merge(lessons,theirs),changed=JSON.stringify(merged)!==JSON.stringify(lessons);
-   lessons=merged;store.set("lessons",lessons);
+   const merged=merge(lessons,theirs),mergedColors=mergeColors(colors,theirColors),changed=JSON.stringify([merged,mergedColors])!==JSON.stringify([lessons,colors]);
+   lessons=merged;colors=mergedColors;store.set("lessons",lessons);store.set("colors",colors);
    if(changed&&!$("#dlg").open&&!document.activeElement?.matches("input,textarea,select"))render();
-   if(JSON.stringify(merged)===JSON.stringify(theirs)||!merged.length)break;
-   const put=await gh(API,{method:"PUT",body:JSON.stringify({message:"Update lessons",content:b64(JSON.stringify({lessons:merged},null,1)),sha})});
+   if(JSON.stringify([merged,mergedColors])===JSON.stringify([theirs,theirColors])||!merged.length)break;
+   const put=await gh(API,{method:"PUT",body:JSON.stringify({message:"Update lessons",content:b64(JSON.stringify({colors:mergedColors,lessons:merged},null,1)),sha})});
    if(put.ok)break;
    if(![409,422].includes(put.status)||tries>2)throw put.status;
   }
@@ -154,6 +159,15 @@ function setup(){
  });
 }
 const COURSES=["World History","American History"];
+const PALETTE={Blue:"#3b6ea5",Red:"#b0483a",Green:"#4f8a4a",Gold:"#c39a1f",Purple:"#7a5a9e",Teal:"#2a8f8b",Orange:"#d0732a",Pink:"#c0588a",Olive:"#83862f",Brown:"#85603f",Slate:"#5c6b7a",Sky:"#4aa3d0"};
+const unitsOf=c=>[...new Set(lessons.filter(l=>l.course===c).map(l=>l.unit))];
+function color(course,unit){
+ const saved=PALETTE[colors[unit?course+"/"+unit:course]?.name];
+ if(saved)return saved;
+ const at=Math.max(0,COURSES.indexOf(course)),all=Object.values(PALETTE);
+ return unit?all[2+(unitsOf(course).indexOf(unit)+at*5)%10]:all[at];
+}
+const paint=(course,unit)=>`style="--c:${color(course,unit)}"`;
 const STATUSES=["Not started","In progress","Done"];
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const day=s=>new Date(s+"T12:00");
@@ -197,78 +211,94 @@ function startDate(){
  return next||today;
 }
 
+const card=(l,course=true)=>`<a class="lesson tint" style="--c:${color(l.course,l.unit)};--k:${color(l.course)}" title="${esc(l.course)}, ${esc(l.unit)}" href="#lesson/${esc(l.id)}"><small>${course?`<span class="course" ${paint(l.course)}>${esc(l.course)}</span>`:""}<span>${esc(l.unit)}</span></small><h3>${esc(l.title)}</h3></a>`;
+const heading=(d,o)=>`<h2${iso(d)===iso(new Date())?' class="today"':""}>${fmt(d,o)}</h2>`;
+const LONG={weekday:"long",month:"short",day:"numeric"};
 function calendar(q){
  const view=q.get("view")==="month"?"month":"week";
- const at=day(q.get("date")||startDate());
- const card=l=>`<a class="lesson" href="#lesson/${esc(l.id)}" title="${esc(l.title)}"><small>${esc(l.course)}</small><span>${esc(l.title)}</span></a>`;
- let cells="",title,prev,next;
+ let at=day(q.get("date")||startDate());
+ let body,title,prev,next;
  if(view==="week"){
-  const m=monday(at);
+  const m=monday(at),week=[0,1,2,3,4].map(i=>add(m,i));
+  if(at<m)at=m;
   title=`Week of ${fmt(m,{month:"short",day:"numeric"})}`;
-  prev=iso(add(m,-7));next=iso(add(m,7));
-  for(let i=0;i<5;i++){
-   const d=add(m,i),k=iso(d);
-   cells+=`<section class="day${k===iso(new Date())?" today":""}"><h3>${fmt(d,{weekday:"long",month:"short",day:"numeric"})}</h3>${on(k).map(card).join("")||`<span class="meta">No lessons</span>`}</section>`;
-  }
+  prev=iso(add(at,-7));next=iso(add(at,7));
+  body=weekRows(week);
  }else{
   const first=new Date(at.getFullYear(),at.getMonth(),1,12);
   title=fmt(first,{month:"long",year:"numeric"});
   prev=iso(new Date(at.getFullYear(),at.getMonth()-1,1));next=iso(new Date(at.getFullYear(),at.getMonth()+1,1));
+  let cells="";
   for(let d=monday(first);d.getMonth()===first.getMonth()||d<first;d=add(d,7)){
    for(let i=0;i<5;i++){
-    const c=add(d,i),inside=c.getMonth()===first.getMonth(),list=inside?on(iso(c)):[];
-    cells+=`<section class="day${!inside?" blank":list.length?"":" none"}${iso(c)===iso(new Date())?" today":""}">${inside?`<h3>${fmt(c,{weekday:"short",day:"numeric"})}</h3>`:""}${list.map(card).join("")}</section>`;
+    const c=add(d,i),inside=c.getMonth()===first.getMonth(),found=inside?on(iso(c)):[];
+    cells+=`<section class="day${!inside?" blank":found.length?"":" none"}">${inside?heading(c,{weekday:"short",day:"numeric"}):""}${found.map(l=>card(l)).join("")}</section>`;
    }
   }
+  body=`<div class="days month">${cells}</div>`;
  }
  const link=(d,v=view)=>`data-go="calendar" data-view="${v}" data-date="${d}"`;
  main.innerHTML=`<div class="bar"><h1>${title}</h1>
  <button ${link(prev)} aria-label="Previous ${view}">‹</button><button ${link(next)} aria-label="Next ${view}">›</button><button ${link(iso(new Date()))}>Today</button>
- <span class="push"></span><button ${link(iso(at),"week")} aria-pressed="${view==="week"}">Week</button><button ${link(iso(at),"month")} aria-pressed="${view==="month"}">Month</button></div>
- <div class="days ${view}">${cells}</div>`;
+ <span class="push"></span><button ${link(iso(at),"week")} aria-pressed="${view==="week"}">Week</button><button ${link(iso(at),"month")} aria-pressed="${view==="month"}">Month</button></div>${body}`;
 }
-
+const weekRows=week=>`<div class="lanes"><span class="blank"></span>${week.map(d=>heading(d,LONG)).join("")}${COURSES.map(c=>{
+  let cells="";
+  for(let i=0;i<5;){
+   const l=on(iso(week[i])).filter(l=>l.course===c),ids=JSON.stringify(l.map(x=>x.id));let n=1;
+   while(l.length&&i+n<5&&JSON.stringify(on(iso(week[i+n])).filter(x=>x.course===c).map(x=>x.id))===ids)n++;
+   cells+=l.length?`<div class="long" style="--n:${n}" data-day="${fmt(week[i],LONG)}${n>1?" to "+fmt(week[i+n-1],LONG):""}">${l.map(x=>card(x,false)).join("")}</div>`:`<span class="blank"></span>`;i+=n;
+  }
+  return `<h2 class="course" ${paint(c)}>${c}</h2>${cells}`}).join("")}</div>`;
+const isHead=p=>!p.time&&!p.resource&&/^(Day \d|Honors:|Regular ed:)/.test(p.activity);
 function lesson(id){
  const l=lessons.find(x=>x.id===id);
  if(!l){location.hash="calendar";return}
  const group=(name,type)=>{
   const list=l.links.map((k,i)=>[k,i]).filter(([k])=>type.split(" ").includes(k.type));
-  return list.length?(name?`<h2>${name}</h2>`:"<br>")+list.map(([k,i])=>`<div class="row"><a href="${esc(safe(k.url))}" target="_blank" rel="noopener"><span>${esc(k.label)}</span></a><button class="quiet" data-act="remove" data-i="${i}" aria-label="Remove ${esc(k.label)}">✕</button></div>`).join(""):"";
+  return list.length?(name?`<h2>${name}</h2>`:"")+list.map(([k,i])=>`<div class="row"><a href="${esc(safe(k.url))}" target="_blank" rel="noopener"><span>${esc(k.label)}</span></a><button class="quiet" data-act="remove" data-i="${i}" aria-label="Remove ${esc(k.label)}">✕</button></div>`).join(""):"";
  };
- main.innerHTML=`<h1>${esc(l.title)}</h1><div class="meta">${esc(l.course)}<br>${esc(l.unit)}</div>
- ${group("","plan notion")}${group("Materials","material")}${group("IEP copies","iep")}
- <p><button class="primary" data-act="addlink">Add link</button></p>
- <div class="fields">
+ main.innerHTML=`<div class="title tint" ${paint(l.course,l.unit)}><p><span class="course" ${paint(l.course)}>${esc(l.course)}</span><span>${esc(l.unit)}</span></p><h1>${esc(l.title)}</h1></div>
+ <div class="detail"><div>
+ <section><h2>Lesson plan</h2>${(l.plan||[]).map((p,i)=>{const head=isHead(p);return `<div class="step${head?" head":""}">${[["time","Time"],["activity","Activity"],["resource","Resource"]].filter(([k])=>!head||k==="activity").map(([k,n])=>`<textarea data-row="${i}" data-col="${k}" rows="1" aria-label="${n}" placeholder="${n}">${esc(p[k])}</textarea>`).join("")}<button class="quiet" data-act="delstep" data-i="${i}" aria-label="Remove step" title="Remove step">✕</button></div>`}).join("")}
+ <p><button data-act="addstep">Add step</button></p></section>
+ ${[["notes","Notes"],["reflection","Reflection"]].map(([k,n])=>`<section class="text"><h2 id="${k}">${n}</h2><textarea data-field="${k}" rows="3" aria-labelledby="${k}">${esc(l[k]||"")}</textarea></section>`).join("")}
+ </div><aside>
+ <section><h2>Links</h2>${group("","plan notion")}${group("","material")}<p><button data-act="addlink">Add link</button></p></section>${group("IEP copies","iep")}
+ <section class="fields">
  <label>Start date<input type="date" data-field="start" value="${esc(l.start)}"></label>
  <label>End date<input type="date" data-field="end" value="${esc(l.end)}"></label>
  <label>Status<select data-field="status">${STATUSES.map(s=>`<option${s===l.status?" selected":""}>${s}</option>`).join("")}</select></label>
- </div>
- <h2>Lesson plan</h2>
- <div class="plan">${(l.plan||[]).map((p,i)=>`<div class="step">${[["time","Time"],["activity","Activity"],["resource","Resource"]].map(([k,n])=>`<textarea data-row="${i}" data-col="${k}" rows="${rows(p[k],k==="time"?8:45)}" aria-label="${n}" placeholder="${n}">${esc(p[k])}</textarea>`).join("")}<button class="quiet" data-act="delstep" data-i="${i}" aria-label="Remove step">✕</button></div>`).join("")}</div>
- <button data-act="addstep">Add step</button>
- ${[["notes","Notes"],["reflection","Reflection"]].map(([k,n])=>`<div class="text"><label>${n}<textarea data-field="${k}" rows="${Math.max(3,rows(l[k],80))}">${esc(l[k]||"")}</textarea></label></div>`).join("")}`;
+ </section></aside></div>`;
+ fit();
 }
-
-const rows=(v,width)=>String(v||"").split("\n").reduce((n,line)=>n+Math.max(1,Math.ceil(line.length/width)),0);
+// Browsers without field-sizing need the text boxes sized by hand.
+const fit=()=>{if(!CSS.supports("field-sizing","content"))document.querySelectorAll(".detail textarea").forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"})};
 
 function topics(q){
  const course=q.get("course")||"",unit=q.get("unit")||"",text=q.get("search")||"",n=+q.get("show")||20;
  const units=[...new Set(lessons.filter(l=>!course||l.course===course).map(l=>l.unit))];
  const opts=(list,cur,all)=>`<option value="">${all}</option>`+list.map(v=>`<option${v===cur?" selected":""}>${esc(v)}</option>`).join("");
  main.innerHTML=`<div class="bar">
- <input type="search" id="search" placeholder="Search topics" aria-label="Search topics" value="${esc(text)}">
+ <input type="search" id="search" placeholder="Search lessons" aria-label="Search lessons" value="${esc(text)}">
  <select data-filter="course" aria-label="Course">${opts(COURSES,course,"All courses")}</select>
  <select data-filter="unit" aria-label="Unit">${opts(units,unit,"All units")}</select>
- <span class="push"></span><button class="primary" data-act="new">Add topic</button></div>
+ <span class="push"></span><button class="primary" data-act="new">Add lesson</button></div>
  <div id="list"></div>
- <p><button class="quiet" data-act="export">Download backup</button><button class="quiet" data-act="import">Import lessons file</button></p>`;
+ <p class="bar"><button class="quiet" data-act="export">Download backup</button><button class="quiet" data-act="import">Import lessons file</button></p>`;
  list(q);
 }
 function list(q){
  const course=q.get("course"),unit=q.get("unit"),text=(q.get("search")||"").toLowerCase(),n=+q.get("show")||20;
  const found=lessons.filter(l=>(!course||l.course===course)&&(!unit||l.unit===unit)&&(!text||[l.title,l.unit,l.notes,l.reflection,...(l.plan||[]).flatMap(p=>[p.activity,p.resource]),...l.links.map(k=>k.label)].join(" ").toLowerCase().includes(text)));
- $("#list").innerHTML=found.slice(0,n).map(l=>`<div class="row"><a href="#lesson/${esc(l.id)}"><span>${esc(l.title)}<br><span class="meta">${esc(l.course)}, ${esc(l.unit)}</span></span><span class="meta">${dates(l)}</span></a></div>`).join("")
-  +(found.length>n?`<p><button data-act="more">Show more</button></p>`:"")||`<p class="meta">No topics match.</p>`;
+ let html="",course0,unit0,shown=0;
+ for(const c of COURSES)for(const u of unitsOf(c))for(const l of found.filter(l=>l.course===c&&l.unit===u)){
+  if(shown++>=n)break;
+  if(c!==course0){html+=`<div class="coursehead"><h2 class="course" ${paint(c)}>${c}</h2><button data-act="color" data-course="${c}">Change color</button></div>`;course0=c;unit0=null}
+  if(u!==unit0){html+=`<div class="unit tint" ${paint(c,u)}><h3>${esc(u)}</h3><button data-act="color" data-course="${c}" data-unit="${esc(u)}">Change color</button></div>`;unit0=u}
+  html+=`<div class="row"><a href="#lesson/${esc(l.id)}"><span>${esc(l.title)}</span><span class="meta">${dates(l)}</span></a></div>`;
+ }
+ $("#list").innerHTML=html?html+(found.length>n?`<p><button data-act="more">Show more</button></p>`:""):`<p class="meta">No lessons match</p>`;
 }
 
 let timer=null,left=0,groups=[],picked="";
@@ -289,6 +319,12 @@ function tools(q){
 }
 const roster=()=>($("#names")?.value||"").split("\n").map(s=>s.trim()).filter(Boolean);
 
+function pickColor(course,unit){
+ const d=$("#dlg"),now=color(course,unit);
+ d.innerHTML=`<form method="dialog"><h1>${esc(unit||course)} color</h1><div class="swatches">${Object.entries(PALETTE).map(([n,c])=>`<button value="${n}" style="--c:${c}" aria-pressed="${c===now}">${n}</button>`).join("")}</div><button class="quiet" value="">Cancel</button></form>`;
+ d.onclose=()=>{if(!d.returnValue)return;colors[unit?course+"/"+unit:course]={name:d.returnValue,updated:Date.now()};save();const y=scrollY;render();scrollTo(0,y)};
+ d.returnValue="";d.showModal();
+}
 function ask(title,fields,button,done){
  const d=$("#dlg");
  d.innerHTML=`<form method="dialog"><h1>${title}</h1>${fields}<button class="primary" value="ok">${button}</button><button class="quiet" value="cancel" formnovalidate>Cancel</button></form>`;
@@ -303,12 +339,13 @@ document.addEventListener("click",e=>{
  switch(b.dataset.act){
   case "import":$("#file").click();break;
   case "sync":setup();break;
+  case "color":pickColor(b.dataset.course,b.dataset.unit);break;
   case "addstep":(l.plan??=[]).push({time:"",activity:"",resource:""});save(l);render();break;
   case "delstep":if(confirm("Remove this step?")){l.plan.splice(b.dataset.i,1);save(l);render()}break;
-  case "export":{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({lessons},null,1)],{type:"application/json"}));a.download="lessons.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);break}
+  case "export":{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({colors,lessons},null,1)],{type:"application/json"}));a.download="lessons.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);break}
   case "remove":if(confirm(`Remove "${l.links[b.dataset.i].label}" from this lesson? The file itself is not deleted.`)){l.links.splice(b.dataset.i,1);save(l);render()}break;
   case "addlink":ask("Add link",`<label>Name<input name="label" required></label><label>Web address<input name="url" type="url" pattern="https?://.*" required></label><label>Type<select name="type"><option value="material">Material</option><option value="iep">IEP copy</option><option value="plan">Lesson plan</option></select></label>`,"Add link",f=>{l.links.push(f);save(l);render()});break;
-  case "new":ask("Add topic",`<label>Topic<input name="title" required></label><label>Course<select name="course">${COURSES.map(c=>`<option>${c}</option>`).join("")}</select></label><label>Unit<input name="unit" required></label>`,"Add topic",f=>{const id="n"+Date.now();const added={...f,id,start:"",end:"",status:"Not started",links:[]};lessons.push(added);save(added);location.hash="lesson/"+id});break;
+  case "new":ask("Add lesson",`<label>Title<input name="title" required></label><label>Course<select name="course">${COURSES.map(c=>`<option>${c}</option>`).join("")}</select></label><label>Unit<input name="unit" required></label>`,"Add lesson",f=>{const id="n"+Date.now();const added={...f,id,start:"",end:"",status:"Not started",links:[]};lessons.push(added);save(added);location.hash="lesson/"+id});break;
   case "more":r.q.set("show",(+r.q.get("show")||20)+20);history.replaceState(null,"","#topics?"+r.q);list(r.q);break;
   case "group":{const n=roster(),size=Math.max(2,+$("#size").value||2);store.set("size",size);const count=Math.max(1,Math.floor(n.length/size));groups=n.length?Array.from({length:count},()=>[]):[];shuffle(n).forEach((x,i)=>groups[i%count].push(x));render();break}
   case "pick":{const n=roster();picked=n.length?shuffle(n)[0]:"";render();break}
@@ -325,6 +362,7 @@ document.addEventListener("change",e=>{
 });
 document.addEventListener("input",e=>{
  const r=route();
+ if(e.target.tagName==="TEXTAREA")fit();
  if(e.target.id==="search"){r.q.set("search",e.target.value);r.q.delete("show");history.replaceState(null,"","#topics?"+r.q);list(r.q)}
  if(e.target.id==="names"){const all=store.get("names",{});all[r.q.get("class")||"Block 1"]=e.target.value;store.set("names",all)}
 });
@@ -349,7 +387,7 @@ $("#file").addEventListener("change",async e=>{
   const data=file.lessons;
   if(!Array.isArray(data)||!data.every(l=>l.id&&l.title&&Array.isArray(l.links)))throw 0;
   if(lessons.length&&!confirm("Replace all lessons on this device with this file?"))return;
-  lessons=data.map(l=>({...l,updated:Date.now()}));save();render();
+  colors=file.colors||colors;lessons=data.map(l=>({...l,updated:Date.now()}));save();render();
  }catch{alert("That file is not a lessons file.")}
 });
 addEventListener("hashchange",()=>{render();scrollTo(0,0)});
