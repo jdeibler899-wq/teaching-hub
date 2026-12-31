@@ -71,6 +71,7 @@ button.quiet,#nav #sync{background:none;color:var(--muted)}button.quiet:hover,#s
 .row{display:flex;align-items:center;border-bottom:1px solid var(--line);min-height:40px}
 .row a{flex:1;min-width:0;display:flex;gap:12px;align-items:center;padding:8px 0;text-decoration:none}
 .row a span:first-child{flex:1;overflow-wrap:anywhere}.row a::after{content:"›";color:#aaa69d;font-size:18px;line-height:1}.row a:hover span:first-child{text-decoration:underline;text-underline-offset:3px}
+.bar .key{background:color-mix(in srgb,var(--c) 32%,#fff);color:color-mix(in srgb,var(--c) 42%,#000)}.bar .key:hover{background:color-mix(in srgb,var(--c) 44%,#fff)}
 .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .swatches button{height:40px;padding:0;font-size:14px;box-shadow:none!important;background:color-mix(in srgb,var(--c) 28%,#fff)!important;color:color-mix(in srgb,var(--c) 50%,#000)}
 .swatches [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
@@ -295,7 +296,7 @@ function calendar(q){
  const link=(d,v=view)=>`data-go="calendar" data-view="${v}" data-date="${d}"`;
  main.innerHTML=`<div class="bar"><h1>${title}</h1>
  <button ${link(prev)} aria-label="Previous ${view}">‹</button><button ${link(next)} aria-label="Next ${view}">›</button><button ${link(iso(new Date()))}>Today</button>
- <span class="push"></span><div class="seg"><button ${link(iso(at),"week")} aria-pressed="${view==="week"}">Week</button><button ${link(iso(at),"month")} aria-pressed="${view==="month"}">Month</button></div></div>${body}`;
+ <span class="push"></span>${COURSES.map(c=>`<button class="key" ${paint(c)} data-act="color" data-course="${c}" title="Change ${c} color">${c}</button>`).join("")}<div class="seg"><button ${link(iso(at),"week")} aria-pressed="${view==="week"}">Week</button><button ${link(iso(at),"month")} aria-pressed="${view==="month"}">Month</button></div></div>${body}`;
 }
 const weekRows=(week,block)=>`<div class="lanes">${week.map(d=>heading(d,LONG)).join("")}${COURSES.map(c=>{
   let cells="";
