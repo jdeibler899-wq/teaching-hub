@@ -53,12 +53,12 @@ button.quiet,#nav #sync{background:none;color:var(--muted)}button.quiet:hover,#s
 .num{position:relative;grid-row:1;justify-self:end;margin:6px 7px 1px;font-size:14px;line-height:24px;min-width:24px;text-align:center}.num.today{background:#ff3b30;color:#fff;border-radius:12px;padding:0 6px;font-weight:600}
 .ev{position:relative;display:block;margin:0 5px;padding:4px 8px;border-radius:6px;font-size:14px;font-weight:500;line-height:1.3;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:color-mix(in srgb,var(--c) 32%,var(--base));color:color-mix(in srgb,var(--c) 42%,var(--shade))}.ev:hover{background:color-mix(in srgb,var(--c) 44%,var(--base))}.block:hover{background:color-mix(in srgb,var(--c) 32%,var(--base))}
 .lanes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:start}
-.lanes>h2{font-size:15px;font-weight:500;color:var(--muted);padding-bottom:2px}.lanes>h2.today{color:#ff3b30}.lanes>.course{grid-column:1/-1;color:color-mix(in srgb,var(--c) 82%,var(--shade));font-weight:600;font-size:16px;margin-top:10px}
+.lanes>h2{font-size:15px;font-weight:500;color:var(--muted);padding-bottom:2px}.lanes>h2.now-day{color:#ff3b30}.lanes>.course{grid-column:1/-1;color:color-mix(in srgb,var(--c) 82%,var(--shade));font-weight:600;font-size:16px;margin-top:10px}
 .lanes .long{grid-column:span var(--n);display:flex;flex-direction:column;gap:6px}
 .block{position:relative;display:flex;flex-direction:column;gap:8px;border-radius:10px;padding:10px 12px 12px;background:color-mix(in srgb,var(--c) 24%,var(--base));color:color-mix(in srgb,var(--c) 38%,var(--shade))}
 .block h3{font-size:16px;line-height:1.25}.block h3 a{text-decoration:none}.block h3 a::after{content:"";position:absolute;inset:0;border-radius:10px}.block .go{background:var(--float);color:var(--fg)}.block .go:hover{background:var(--raise)}.block small{font-size:14px}
 .plans{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px 26px}
-.steps{list-style:none;margin:0;padding:0;font-size:14px}.steps li{display:flex;gap:8px;padding:1.5px 0}.steps span:not(:last-child){flex:none;width:44px;opacity:.75;font-variant-numeric:tabular-nums}.steps span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.steps .head{font-weight:600}
+.steps{list-style:none;margin:0;padding:0;font-size:14px}.steps li{display:flex;gap:8px;padding:1.5px 0}.steps span:not(:last-child){flex:none;min-width:44px;white-space:nowrap;opacity:.75;font-variant-numeric:tabular-nums}.steps span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.steps .head{font-weight:600}
 #peek{margin:12px 12px 12px auto;width:min(520px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;border-radius:18px;padding:20px 22px;overflow:auto}
 #peek header{display:flex;gap:10px;align-items:start;margin-bottom:8px}#peek h2{font-size:22px;line-height:1.25;flex:1}#peek p{margin:0 0 14px;display:flex;gap:10px;align-items:center}
 .full{list-style:none;margin:16px 0;padding:0}.full li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);white-space:pre-line}.full span:first-child:not(:last-child){color:var(--muted);font-variant-numeric:tabular-nums}.full .head{display:block;font-weight:600}
@@ -105,11 +105,24 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--fg);padding:
 dialog::backdrop{background:#0000003d}dialog form{display:flex;flex-direction:column;gap:14px}dialog h1{font-size:18px}
 .empty{padding:64px 0;text-align:center}
 [hidden]{display:none!important}
+.tag2{display:inline-block;font-size:12px;font-weight:600;line-height:1;padding:4px 7px;border-radius:6px;background:var(--seg);color:var(--muted);white-space:nowrap}
+.cell.off{background:repeating-linear-gradient(135deg,#0000 0 7px,var(--current) 7px 8px)}.dayname{position:relative;grid-row:1;justify-self:start;align-self:center;margin:5px 6px 0;max-width:calc(100% - 44px);overflow:hidden;text-overflow:ellipsis}
+.lanes>h2 .tag2{margin-left:6px;vertical-align:2px}
+.today-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}.today-head h1{font:500 34px/1.15 var(--serif)}
+.daycards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin:14px 0 26px}
+.daycards .block{cursor:auto;user-select:text;-webkit-user-select:text;gap:12px;padding:16px 18px 18px}.daycards .block h3{font-size:22px}.daycards .block h3 a::after{content:none}.daycards .steps{font-size:15px}.daycards .steps span:last-child{white-space:normal}.daycards .steps li.head span{width:auto}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:26px;align-items:start;margin-bottom:26px}.duo h2{margin-bottom:6px}
+.items{list-style:none;margin:0;padding:0}.items li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.items li>a,.items li>span:first-child{flex:1;min-width:0}.items button{height:28px;font-size:13px}
+.stage{position:fixed;inset:0;z-index:6;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:24px;text-align:center;overflow:auto}
+.stage h2{font:500 clamp(20px,3vw,34px)/1.2 var(--serif);color:var(--muted)}.stage .now::first-letter{text-transform:uppercase}.stage .now{font-size:clamp(30px,5vw,68px);font-weight:600;line-height:1.15;max-width:22ch}
+.stage .count{font-size:clamp(96px,26vw,340px);font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.stage .count.out{color:#e5484d}
+.stage .bar{justify-content:center;margin:0}.stage .links{justify-content:center}
 @media(max-width:1100px){.detail{grid-template-columns:minmax(0,1fr);gap:0}.detail aside{position:static}.sheet,.sheet tbody,.sheet thead{display:block}.sheet thead{position:sticky;top:0;z-index:2}.sheet tr{display:flex}.sheet td{height:auto;min-height:38px;display:flex;align-items:center;flex:none}.sheet td.opt{width:124px}.sheet td.title-cell{flex-direction:column;align-items:stretch;justify-content:center}.sheet th{flex:none}.sheet th.files,.sheet th.act{display:none}.sheet tr:not(.group){flex-wrap:wrap}.sheet td.status{width:120px}.sheet td.act{width:64px;justify-content:flex-end}.sheet td:first-child,.sheet th:first-child{flex:1;min-width:0;width:auto}.sheet td.files{order:5;width:100%;border-left:0;padding:0 0 8px}.sheet tr:not(.group) td{border-bottom:0}.sheet tr:not(.group){border-bottom:1px solid var(--line)}.sheet td.files:empty{display:none}.sheet .title-cell a{width:100%}}
 @media(max-width:900px){
  body{padding:0}.page{padding:16px}
  #nav{position:sticky;bottom:auto;z-index:3;width:auto;flex-direction:row;padding:8px 10px}
- #nav a,#sync,#theme{flex:1;min-width:0;margin:0;justify-content:center;text-align:center;padding:0 4px;font-size:14px;line-height:1.1}#nav #theme{background-image:none}
+ #nav a,#sync,#theme{flex:auto;width:auto;min-width:0;margin:0;justify-content:center;text-align:center;padding:0 4px;font-size:13px;white-space:nowrap}#nav #theme{flex:0 0 52px;background-image:none}
+ .daycards{grid-template-columns:minmax(0,1fr)}.duo{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:700px){
  .cols,.lanes,.plans,.tiles{grid-template-columns:minmax(0,1fr)}.lanes>.blank,.lanes>h2:not(.course){display:none}.lanes .long::before{content:attr(data-day);font-size:14px;color:var(--muted);margin-bottom:-2px}.lanes .long{grid-column:auto}
@@ -121,7 +134,7 @@ dialog::backdrop{background:#0000003d}dialog form{display:flex;flex-direction:co
 </style>
 </head>
 <body>
-<nav id="nav"><a href="#home">Home</a><a href="#calendar">Calendar</a><a href="#topics">Lessons</a><a href="#tools">Tools</a><select id="theme" aria-label="Theme"><option value="auto">Auto theme</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="sync" data-act="sync">Set up sync</button></nav>
+<nav id="nav"><a href="#home">Home</a><a href="#calendar">Calendar</a><a href="#topics">Lessons</a><a href="#tools">Tools</a><select id="theme" aria-label="Theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="sync" data-act="sync">Set up sync</button></nav>
 <div class="page">
 <main id="main"></main>
 </div>
@@ -139,7 +152,9 @@ const store={
 };
 let lessons=store.get("lessons",[]);
 let colors=store.get("colors",{});
-const save=l=>{if(l)l.updated=Date.now();store.set("lessons",lessons);store.set("colors",colors);queueSync()};
+// School calendar (days off, early dismissals, short days) and to-dos live in the private data repository.
+let days=store.get("days",{}),todos=store.get("todos",null);
+const save=l=>{if(l)l.updated=Date.now();store.set("lessons",lessons);store.set("colors",colors);store.set("days",days);queueSync()};
 const REPO="jdeibler899-wq/teaching-data",API=`https://api.github.com/repos/${REPO}/contents/lessons.json`;
 let syncing=false,again=false,wait=null;
 const token=()=>store.get("th.token","");
@@ -159,6 +174,31 @@ const mergeColors=(mine,theirs)=>{
  for(const k in mine)if(!out[k]||mine[k].updated>out[k].updated)out[k]=mine[k];
  return out;
 };
+const fileUrl=name=>API.replace("lessons.json",name);
+async function readFile(name){
+ const res=await gh(fileUrl(name));
+ if(res.status===404)return {};
+ if(!res.ok)throw res.status;
+ const file=await res.json();
+ return {sha:file.sha,data:JSON.parse(unb64(file.content||(await (await gh(file.git_url)).json()).content))};
+}
+async function syncSchool(){
+ for(let tries=0;;tries++){
+  const {sha,data}=await readFile("school.json"),theirs=data?.days||{},merged=mergeColors(days,theirs);
+  const changed=JSON.stringify(merged)!==JSON.stringify(days);
+  days=merged;store.set("days",days);
+  if(changed)refresh();
+  if(JSON.stringify(merged)===JSON.stringify(theirs))return;
+  const put=await gh(fileUrl("school.json"),{method:"PUT",body:JSON.stringify({message:"Update school calendar",content:b64(JSON.stringify({days:merged},null,1)),sha})});
+  if(put.ok)return;
+  if(![409,422].includes(put.status)||tries>2)throw put.status;
+ }
+}
+async function syncTodos(){
+ const {data}=await readFile("todos.json"),next=data||null;
+ if(JSON.stringify(next)!==JSON.stringify(todos)){todos=next;store.set("todos",todos);refresh()}
+}
+const refresh=()=>{if(!drag&&!$("#dlg").open&&route().view!=="present"&&!document.activeElement?.matches("input,textarea,select"))render()};
 async function sync(){
  if(!token())return;
  if(syncing){again=true;return}
@@ -174,12 +214,13 @@ async function sync(){
    }else if(res.status!==404)throw res.status;
    const merged=merge(lessons,theirs),mergedColors=mergeColors(colors,theirColors),changed=JSON.stringify([merged,mergedColors])!==JSON.stringify([lessons,colors]);
    lessons=merged;colors=mergedColors;store.set("lessons",lessons);store.set("colors",colors);
-   if(changed&&!drag&&!$("#dlg").open&&!document.activeElement?.matches("input,textarea,select"))render();
+   if(changed)refresh();
    if(JSON.stringify([merged,mergedColors])===JSON.stringify([theirs,theirColors])||!merged.length)break;
    const put=await gh(API,{method:"PUT",body:JSON.stringify({message:"Update lessons",content:b64(JSON.stringify({colors:mergedColors,lessons:merged},null,1)),sha})});
    if(put.ok)break;
    if(![409,422].includes(put.status)||tries>2)throw put.status;
   }
+  await syncSchool();await syncTodos();
   status("Synced");
  }catch(e){status(e===401?"Sync key rejected":e===403||e===404?"Sync key has no access":"Not synced")}
  syncing=false;
@@ -247,7 +288,13 @@ const monday=d=>add(d,d.getDay()===6?2:d.getDay()===0?1:1-d.getDay());
 const fmt=(d,o)=>d.toLocaleDateString("en-US",o);
 const short=s=>fmt(day(s),{month:"short",day:"numeric"});
 const dates=l=>!l.start?"No date":l.end&&l.end!==l.start?`${short(l.start)} to ${short(l.end)}`:short(l.start);
-const on=(d)=>lessons.filter(l=>l.start&&l.start<=d&&(l.end||l.start)>=d).sort((a,b)=>COURSES.indexOf(a.course)-COURSES.indexOf(b.course));
+const info=d=>days[d]&&!days[d].removed?days[d]:null;
+const isOff=d=>["off","snow"].includes(info(d)?.kind);
+const isSchool=d=>day(d).getDay()%6!==0&&!isOff(d);
+const nextSchool=d=>{let x=d;for(let i=0;i<120;i++){x=iso(add(day(x),1));if(isSchool(x))return x}return x};
+const dayTag=d=>info(d)?`<span class="tag2">${esc(info(d).label)}</span>`:"";
+// A lesson that runs several days skips days off.
+const on=(d)=>lessons.filter(l=>l.start&&l.start<=d&&(l.end||l.start)>=d&&!(isOff(d)&&l.end&&l.end!==l.start)).sort((a,b)=>COURSES.indexOf(a.course)-COURSES.indexOf(b.course));
 
 function route(){
  const [path,q=""]=location.hash.slice(1).split("?");
@@ -261,6 +308,7 @@ function go(view,q){
 
 function render(){
  const r=route();
+ if(r.view!=="present")stopShow();
  document.querySelectorAll("#nav a").forEach(a=>{
   const cur=a.hash.slice(1).split("?")[0]===(r.view==="lesson"?"topics":r.view);
   cur?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
@@ -270,6 +318,7 @@ function render(){
   main.innerHTML=`<div class="empty"><p>No lessons yet.</p><button class="primary" data-act="import">Import lessons file</button> <button data-act="sync">Set up sync</button></div>`;
   return;
  }
+ if(r.view==="present") return present(r.id,r.q.get("date"));
  if(r.view==="topics") return topics(r.q);
  if(r.view!=="calendar"&&r.view!=="lesson") return home();
  if(r.view==="lesson") return lesson(r.id);
@@ -285,11 +334,129 @@ function startDate(){
 
 // Paintings from The Met, public domain.
 const ART={hero:["https://images.metmuseum.org/CRDImages/ep/original/DT1418.jpg","Ancient Rome, Giovanni Paolo Panini"],"World History":["https://images.metmuseum.org/CRDImages/as/original/DP130155.jpg","The Great Wave, Katsushika Hokusai"],"American History":["https://images.metmuseum.org/CRDImages/ad/original/DP215410.jpg","Washington Crossing the Delaware, Emanuel Leutze"]};
+// The day Home is about: today if school is on, otherwise the next school day.
+const homeDay=()=>{const t=iso(new Date());return isSchool(t)?t:nextSchool(t)};
+const hasSlides=l=>l.links.some(k=>/slide|ppt|presentation|deck/i.test(k.label+" "+k.url));
+const planEnd=p=>Math.max(0,...p.map(x=>+(timeOf(x).match(/(\d+)\s*[-\u2013]\s*(\d+)/)?.[2]||0)));
+const upcoming=(from,n)=>{const out=[];let d=isSchool(from)?from:nextSchool(from);while(out.length<n){out.push(d);d=nextSchool(d)}return out};
+const span=list=>list.length>1?`${short(list[0])} to ${short(list.at(-1))}`:short(list[0]);
+const todayCard=(l,d)=>{const p=stepsOn(l,d);return `<div class="block ${flagged(l.course)}" ${paint(l.course)}><div><small>${esc(l.course)} \u00b7 ${esc(l.unit)}</small><h3><a href="#lesson/${esc(l.id)}">${esc(l.title)}</a></h3></div>${files(l,99)}${p.length?`<ol class="steps">${steps(p)}</ol>`:`<small>No plan steps yet.</small>`}<div><button class="primary" data-go="present/${esc(l.id)}" data-date="${d}">Start class</button></div></div>`};
+function attention(){
+ const today=iso(new Date()),next=upcoming(today,10),rows=[];
+ const row=(text,href,c)=>rows.push(`<li ${paint(c)}><a href="${href}"><span class="course">${esc(c)}</span> ${text}</a></li>`);
+ for(const c of COURSES){
+  const mine=lessons.filter(l=>l.course===c&&!l.hidden),last=mine.map(l=>l.end||l.start).sort().at(-1)||"";
+  if(last<next[0]){row(`Nothing dated after ${last?short(last):"today"}`,`#topics?course=${encodeURIComponent(c)}`,c);continue}
+  const gaps=[];
+  next.forEach((d,i)=>{if(on(d).some(l=>l.course===c)||d>last)return;const g=gaps.at(-1);g&&g.end===i-1?(g.list.push(d),g.end=i):gaps.push({list:[d],end:i})});
+  for(const g of gaps)row(`No lesson ${span(g.list)}`,`#calendar?view=week&date=${g.list[0]}`,c);
+  for(const l of [...new Set(next.flatMap(d=>on(d).filter(l=>l.course===c)))]){
+   if(!hasSlides(l))row(`${esc(l.title)}: no slides linked`,`#lesson/${esc(l.id)}`,c);
+   const over=next.find(d=>info(d)?.kind==="short"&&on(d).includes(l)&&planEnd(stepsOn(l,d))>info(d).minutes+5);
+   if(over)row(`${esc(l.title)}: planned for ${planEnd(stepsOn(l,over))} minutes on a ${info(over).minutes}-minute day`,`#lesson/${esc(l.id)}`,c);
+  }
+  for(const l of mine.filter(l=>!l.start&&l.status!=="Done"))row(`${esc(l.title)}: no date`,`#lesson/${esc(l.id)}`,c);
+ }
+ const past=lessons.filter(l=>!l.hidden&&l.start&&(l.end||l.start)<today&&l.status!=="Done").sort((a,b)=>b.start.localeCompare(a.start));
+ return `<section><h2>Needs attention</h2>${rows.length?`<ul class="items">${rows.join("")}</ul>`:`<p class="meta">The next two weeks are covered.</p>`}
+ ${past.length?`<details style="margin-top:10px"><summary>${past.length} past lesson${past.length>1?"s":""} not marked done</summary><ul class="items">${past.map(l=>`<li ${paint(l.course)}><a href="#lesson/${esc(l.id)}"><span class="course">${short(l.start)}</span> ${esc(l.title)}</a><button data-act="markdone" data-id="${esc(l.id)}">Done</button></li>`).join("")}</ul><p><button data-act="alldone">Mark all done</button></p></details>`:""}</section>`;
+}
+function todoList(){
+ if(!todos?.items)return "";
+ const today=iso(new Date()),until=iso(add(new Date(),14));
+ // Past events drop off; other unfinished things stay until Outpost says they are done.
+ const list=todos.items.filter(t=>!t.date||t.date<=until&&(t.date>=today||t.type!=="event")).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
+ return `<section><h2>To-dos</h2>${list.length?`<ul class="items">${list.map(t=>`<li><span>${esc(t.title)}</span><span class="meta">${t.date?(t.date<today?"Overdue, ":"")+short(t.date):""}${t.time?" "+esc(t.time):""}</span></li>`).join("")}</ul>`:`<p class="meta">Nothing due in the next two weeks.</p>`}<p class="meta">From Outpost, copied ${esc(fmt(new Date(todos.asOf),{month:"short",day:"numeric"}))}.</p></section>`;
+}
 function home(){
- const d=startDate(),found=on(d);
- main.innerHTML=`<section class="hero" style="--art:url(${ART.hero[0]})" title="${ART.hero[1]}"><h1>Teaching Hub</h1>
- ${found.length?`<p class="sub">${fmt(day(d),{weekday:"long",month:"long",day:"numeric"})}</p><div class="next">${found.map(l=>`<div class="glass" ${paint(l.course)}><div><span class="course" ${paint(l.course)}>${esc(l.course)}</span><h2><a href="#lesson/${esc(l.id)}">${esc(l.title)}</a></h2></div>${files(l,3)}</div>`).join("")}</div>`:""}</section>
+ const today=iso(new Date()),d=homeDay(),found=on(d),after=nextSchool(d),later=on(after);
+ const why=d===today?"":`<p class="meta">${info(today)?`${esc(info(today).label)} today.`:"No school today."} Next school day:</p>`;
+ main.innerHTML=`${why}<div class="today-head"><h1>${fmt(day(d),{weekday:"long",month:"long",day:"numeric"})}</h1>${dayTag(d)}<span class="push"></span><button data-act="snow">Snow day</button></div>
+ <div class="daycards">${found.length?found.map(l=>todayCard(l,d)).join(""):`<p class="meta">No lesson is dated for this day.</p>`}</div>
+ <div class="duo"><section><h2>Then ${fmt(day(after),{weekday:"long",month:"short",day:"numeric"})} ${dayTag(after)}</h2>${later.length?`<ul class="items">${later.map(l=>`<li ${paint(l.course)}><a href="#lesson/${esc(l.id)}"><span class="course">${esc(l.course)}</span> ${esc(l.title)}</a></li>`).join("")}</ul>`:`<p class="meta">No lesson yet.</p>`}</section>${todoList()}</div>
+ <div class="duo">${attention()}</div>
  <div class="tiles">${COURSES.map(c=>`<section class="tile"><img src="${ART[c][0]}" alt="${ART[c][1]}"><div><h2><a href="#topics?course=${encodeURIComponent(c)}">${c}</a></h2><div class="links">${unitsOf(c).map(u=>`<a class="chip" ${paint(c)} href="#topics?course=${encodeURIComponent(c)}&unit=${encodeURIComponent(u)}">${esc(u)}</a>`).join("")}</div></div></section>`).join("")}</div>`;
+}
+// Snow day: each class slides one school day, up to its first open day, which absorbs it.
+function snowPlan(date){
+ const moves=[];
+ for(const c of COURSES){
+  const mine=lessons.filter(l=>l.course===c&&l.start&&!l.hidden);
+  let end=date;
+  while(mine.some(l=>l.start<=end&&(l.end||l.start)>=end))end=nextSchool(end);
+  for(const l of mine){
+   const last=l.end||l.start;
+   if(last<date||l.start>=end)continue;
+   const start=l.start<date?l.start:shift(l.start,1),stop=shift(last,1);
+   moves.push({id:l.id,was:[l.start,l.end],now:[start,stop===start?"":stop]});
+  }
+ }
+ return moves;
+}
+// The off day must be set before planning so lessons skip over it.
+function withSnow(date,run){const keep=days[date];days[date]={kind:"snow",label:"Snow day",updated:Date.now()};const out=run();keep?days[date]=keep:delete days[date];return out}
+function addSnow(date){
+ const moves=withSnow(date,()=>snowPlan(date));
+ days[date]={kind:"snow",label:"Snow day",updated:Date.now(),before:days[date]&&!days[date].removed?days[date]:null,moves};
+ for(const m of moves){const l=lessons.find(x=>x.id===m.id);[l.start,l.end]=m.now;l.updated=Date.now()}
+ save();render();
+ toast(`Snow day ${short(date)}: moved ${moves.length} lesson${moves.length===1?"":"s"}`,()=>removeSnow(date));
+}
+// Puts lessons back unless they have been moved again since.
+function removeSnow(date){
+ const snow=days[date];if(snow?.kind!=="snow")return;
+ for(const m of snow.moves||[]){const l=lessons.find(x=>x.id===m.id);if(l&&l.start===m.now[0]&&(l.end||"")===m.now[1]){[l.start,l.end]=m.was;l.updated=Date.now()}}
+ days[date]=snow.before?{...snow.before,updated:Date.now()}:{removed:true,updated:Date.now()};
+ save();render();
+}
+function snowDialog(){
+ const d=$("#dlg"),past=Object.keys(days).filter(k=>info(k)?.kind==="snow").sort();
+ d.innerHTML=`<form method="dialog"><h1>Snow day</h1><label>Date with no school<input type="date" name="date" value="${homeDay()}" required></label><p class="meta" id="snowinfo"></p><button class="primary" value="ok">Push lessons back one day</button>${past.map(k=>`<button value="undo:${k}" formnovalidate>Undo snow day ${short(k)}</button>`).join("")}<button class="quiet" value="cancel" formnovalidate>Cancel</button></form>`;
+ const input=d.querySelector("[name=date]"),info2=()=>{
+  const v=input.value,ok=v&&isSchool(v),moves=ok?withSnow(v,()=>snowPlan(v)):[];
+  d.querySelector(".primary").disabled=!ok;
+  d.querySelector("#snowinfo").textContent=!v?"":!ok?"There is already no school that day.":moves.length?`Moves ${moves.length} lesson${moves.length===1?"":"s"}. The last one now ends ${short(moves.map(m=>m.now[1]||m.now[0]).sort().at(-1))}. You can undo this.`:"No lessons need to move.";
+ };
+ input.addEventListener("input",info2);
+ d.onclose=()=>{const v=d.returnValue;if(v==="ok"&&input.value&&isSchool(input.value))addSnow(input.value);else if(v.startsWith("undo:"))removeSnow(v.slice(5))};
+ d.returnValue="";d.showModal();info2();
+}
+// Projector mode: one step at a time with its own countdown.
+let show=null;
+const beep=()=>{try{const a=show?.audio||(window.audio??=new AudioContext());[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.3,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch{}};
+const unlockSound=()=>{try{window.audio??=new AudioContext();window.audio.resume()}catch{}};
+const minutesOf=x=>{const m=timeOf(x).match(/(\d+)\s*[-\u2013]\s*(\d+)/);return m&&+m[2]>+m[1]?+m[2]-m[1]:0};
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+function stopShow(){if(show){clearInterval(show.tick);show=null}}
+const leftNow=()=>show.until?Math.max(0,Math.ceil((show.until-Date.now())/1000)):show.left;
+function setStep(i){
+ clearInterval(show.tick);show.i=i;show.until=0;show.left=minutesOf(show.steps[i]||{time:"",activity:""})*60;show.timed=show.left>0;drawShow();
+}
+function startPause(){
+ if(show.until){show.left=leftNow();show.until=0;clearInterval(show.tick);return drawShow()}
+ if(!show.left)return;
+ show.until=Date.now()+show.left*1000;
+ show.tick=setInterval(()=>{const s=leftNow(),c=$("#count");if(c)c.textContent=mmss(s);if(!s){clearInterval(show.tick);show.until=0;show.left=0;beep();drawShow()}},250);
+ drawShow();
+}
+function drawShow(){
+ const l=show.lesson,p=show.steps[show.i],next=show.steps[show.i+1],s=leftNow();
+ main.innerHTML=`<div class="stage"><h2>${esc(l.title)}${p?` \u00b7 ${show.i+1} of ${show.steps.length}`:""}</h2>
+ ${p?`<div class="now">${esc(brief(p.activity))}</div>`:""}
+ <div class="count${show.timed&&!s?" out":""}" id="count">${mmss(s)}</div>
+ <div class="bar"><button class="primary" data-act="playpause">${show.until?"Pause":"Start"}</button><button data-act="addmin">+1 min</button>${[1,3,5,10].map(m=>`<button data-act="setmin" data-m="${m}">${m} min</button>`).join("")}</div>
+ ${show.steps.length?`<div class="bar"><button data-act="prevstep"${show.i?"":" disabled"}>\u2039 Back</button><button data-act="nextstep"${next?"":" disabled"}>Next step \u203a</button></div>`:""}
+ ${next?`<p class="meta">Next: ${esc(brief(next.activity))}</p>`:""}
+ ${files(l,99)}
+ <div class="bar"><button class="quiet" data-act="fullscreen">Full screen</button><button class="quiet" data-act="leave">Exit</button></div></div>`;
+}
+function present(id,date){
+ const l=lessons.find(x=>x.id===id);if(!l){location.hash="home";return}
+ if(show?.lesson.id===id)return drawShow();
+ stopShow();
+ const at=date||homeDay(),plan=l.start?stepsOn(l,at<l.start?l.start:at):l.plan||[];
+ show={lesson:l,steps:plan.filter(x=>!isTitle(x)),i:0,left:0,until:0};
+ setStep(0);
 }
 // Cards name each step; the lesson page has the full wording.
 const brief=t=>{
@@ -320,7 +487,7 @@ function peek(){
 }
 $("#peek").addEventListener("close",()=>{const r=route();if(r.view==="calendar"&&r.q.has("lesson")){r.q.delete("lesson");history.replaceState(null,"","#calendar?"+r.q)}});
 $("#peek").addEventListener("click",e=>{if(e.target.id==="peek"||e.target.closest("[data-act=close]"))$("#peek").close()});
-const heading=(d,o)=>`<h2${iso(d)===iso(new Date())?' class="today"':""}>${fmt(d,o)}</h2>`;
+const heading=(d,o)=>`<h2${iso(d)===iso(new Date())?' class="now-day"':""}>${fmt(d,o)}${dayTag(iso(d))}</h2>`;
 const LONG={weekday:"long",month:"short",day:"numeric"};
 function calendar(q){
  const view=q.get("view")==="week"?"week":"month";
@@ -341,14 +508,14 @@ function calendar(q){
    weeks++;
    const week=[0,1,2,3,4].map(i=>add(d,i)),keys=week.map(iso);
    const seen=[...new Set(week.flatMap(x=>on(iso(x))))];
-   rows+=`<div class="wk" data-week="${keys[0]}">${week.map((x,i)=>`<div class="cell${x.getMonth()!==first.getMonth()?" out":""}" style="grid-column:${i+1}"></div><span class="num${iso(x)===iso(new Date())?" today":""}" style="grid-column:${i+1}">${x.getDate()}</span>`).join("")}${seen.map(l=>{const has=keys.map((k,i)=>l.start<=k&&(l.end||l.start)>=k?i:-1).filter(i=>i>=0);return `<a class="ev ${flagged(l.course)}" draggable="false" data-id="${esc(l.id)}" style="--c:${color(l.course)};grid-column:${has[0]+1}/span ${has.length}" title="${esc(l.course)}, ${esc(l.unit)}" href="${esc(peekLink(l))}">${esc(l.title)}</a>`}).join("")}</div>`;
+   rows+=`<div class="wk" data-week="${keys[0]}">${week.map((x,i)=>`<div class="cell${x.getMonth()!==first.getMonth()?" out":""}${isOff(keys[i])?" off":""}" style="grid-column:${i+1}/${i+2}"></div>${info(keys[i])?`<span class="tag2 dayname" style="grid-column:${i+1}" title="${esc(info(keys[i]).label)}">${esc(info(keys[i]).label)}</span>`:""}<span class="num${iso(x)===iso(new Date())?" today":""}" style="grid-column:${i+1}">${x.getDate()}</span>`).join("")}${seen.map(l=>{const has=keys.map((k,i)=>on(k).includes(l)?i:-1).filter(i=>i>=0);const runs=[];for(const i of has){const last=runs.at(-1);last&&last[0]+last[1]===i?last[1]++:runs.push([i,1])}return runs.map(([at,len])=>`<a class="ev ${flagged(l.course)}" draggable="false" data-id="${esc(l.id)}" style="--c:${color(l.course)};grid-column:${at+1}/span ${len}" title="${esc(l.course)}, ${esc(l.unit)}" href="${esc(peekLink(l))}">${esc(l.title)}</a>`).join("")}).join("")}</div>`;
   }
   body=`<div class="heads">${[0,1,2,3,4].map(i=>`<h2>${fmt(add(monday(first),i),{weekday:"short"})}</h2>`).join("")}</div><div class="month" style="--weeks:${weeks}">${rows}</div>`;
  }
  const link=(d,v=view)=>`data-go="calendar" data-view="${v}" data-date="${d}"`;
  main.innerHTML=`<div class="bar"><h1>${title}</h1>
  <button ${link(prev)} aria-label="Previous ${view}">‹</button><button ${link(next)} aria-label="Next ${view}">›</button><button ${link(iso(new Date()))}>Today</button>
- <span class="push"></span>${COURSES.map(c=>`<button class="key" ${paint(c)} data-act="color" data-course="${c}" title="Change ${c} color">${c}</button>`).join("")}<div class="seg"><button ${link(iso(at),"week")} aria-pressed="${view==="week"}">Week</button><button ${link(iso(at),"month")} aria-pressed="${view==="month"}">Month</button></div></div>${body}`;
+ <button data-act="snow">Snow day</button><span class="push"></span>${COURSES.map(c=>`<button class="key" ${paint(c)} data-act="color" data-course="${c}" title="Change ${c} color">${c}</button>`).join("")}<div class="seg"><button ${link(iso(at),"week")} aria-pressed="${view==="week"}">Week</button><button ${link(iso(at),"month")} aria-pressed="${view==="month"}">Month</button></div></div>${body}`;
 }
 const weekRows=(week,block)=>`<div class="lanes">${week.map(d=>heading(d,LONG)).join("")}${COURSES.map(c=>{
   let cells="";
@@ -360,8 +527,8 @@ const weekRows=(week,block)=>`<div class="lanes">${week.map(d=>heading(d,LONG)).
   return `<h2 class="course" ${paint(c)}>${c}</h2>${cells}`}).join("")}</div>`;
 // Drag a lesson to another day. It moves by school days, so a three-day lesson stays three days.
 let drag=null,undo=null,toastTimer=null,eatClick=false;
-const shift=(s,n)=>{let d=day(s);for(let i=Math.abs(n);i>0;){d=add(d,Math.sign(n));if(d.getDay()%6)i--}return iso(d)};
-const between=(a,b)=>{const [x,y,sign]=a<b?[a,b,1]:[b,a,-1];let n=0;for(let d=day(x);iso(d)<y;){d=add(d,1);if(d.getDay()%6)n++}return n*sign};
+const shift=(s,n)=>{let d=day(s);for(let i=Math.abs(n);i>0;){d=add(d,Math.sign(n));if(isSchool(iso(d)))i--}return iso(d)};
+const between=(a,b)=>{const [x,y,sign]=a<b?[a,b,1]:[b,a,-1];let n=0;for(let d=day(x);iso(d)<y;){d=add(d,1);if(isSchool(iso(d)))n++}return n*sign};
 // The weekday under the pointer, plus the box to highlight.
 function dayAt(x,y){
  const box=[...document.querySelectorAll("[data-week]")].find(e=>{const r=e.getBoundingClientRect();return x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom});
@@ -370,13 +537,15 @@ function dayAt(x,y){
  const mark=box.classList.contains("wk")?box.querySelectorAll(".cell")[i]:box.querySelectorAll(":scope>h2:not(.course)")[i];
  // On a phone the week view is one column, so there is no day to drop on.
  if(!mark?.offsetParent&&!box.classList.contains("wk"))return null;
- return {date:iso(add(day(box.dataset.week),i)),mark};
+ const date=iso(add(day(box.dataset.week),i));
+ return isOff(date)?{date,mark:null,off:true}:{date,mark};
 }
 function toast(html,onUndo){
  let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.append(t)}
- t.innerHTML=`<span>${html}</span><button data-act="undo">Undo</button>`;undo=()=>{t.remove();undo=null;onUndo()};
+ t.innerHTML=`<span>${html}</span>${onUndo?`<button data-act="undo">Undo</button>`:""}`;undo=()=>{t.remove();undo=null;onUndo?.()};
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.remove();undo=null},10000);
 }
+function note(html){toast(html,null)}
 function move(l,n){
  const was={start:l.start,end:l.end},y=scrollY;
  l.start=shift(l.start,n);if(l.end)l.end=shift(l.end,n);
@@ -396,6 +565,7 @@ function drop(commit){
  if(!d.on)return;
  d.ghost.remove();d.mark?.classList.remove("drop");d.el.classList.remove("dragging");document.body.classList.remove("drag");
  eatClick=true;setTimeout(()=>eatClick=false,50);
+ if(commit&&d.to?.off){note(`${short(d.to.date)}: ${esc(info(d.to.date).label)}`);return}
  const n=commit&&d.to?between(d.from,d.to.date):0;
  if(n)move(d.lesson,n);
 }
@@ -427,7 +597,7 @@ const isHead=p=>!p.time&&!p.resource&&/^(Day \d|Honors:|Regular ed:)/.test(p.act
 function stepsOn(l,at){
  const plan=l.plan||[],heads=plan.filter(isDay);
  if(!heads.length||heads.some(p=>!(p.time||p.activity).startsWith("Day")))return plan;
- let n=0;for(let d=day(l.start);iso(d)<=iso(at);d=add(d,1))if(d.getDay()%6)n++;
+ let n=0;for(let d=day(l.start);iso(d)<=iso(at);d=add(d,1))if(isSchool(iso(d)))n++;
  const from=plan.findIndex(p=>isDay(p)&&(p.time||p.activity).match(/\d+/)[0]==n);
  if(from<0)return [];
  const to=plan.findIndex((p,i)=>i>from&&isDay(p));
@@ -541,6 +711,18 @@ document.addEventListener("click",e=>{
   case "import":$("#file").click();break;
   case "sync":setup();break;
   case "color":pickColor(b.dataset.course);break;
+  case "snow":snowDialog();break;
+  case "markdone":case "alldone":{
+   const t=iso(new Date()),list=lessons.filter(x=>b.dataset.act==="markdone"?x.id===b.dataset.id:!x.hidden&&x.start&&(x.end||x.start)<t&&x.status!=="Done"),was=list.map(x=>[x,x.status]),y=scrollY,open=()=>{const d=main.querySelector("details");if(d)d.open=true;scrollTo(0,y)};
+   list.forEach(x=>{x.status="Done";x.updated=Date.now()});save();render();open();
+   toast(`Marked ${list.length} done`,()=>{was.forEach(([x,s])=>{x.status=s;x.updated=Date.now()});save();render()});break}
+  case "playpause":unlockSound();startPause();break;
+  case "addmin":unlockSound();{const run=!!show.until;show.left=leftNow()+60;show.timed=true;if(run)show.until=Date.now()+show.left*1000;drawShow()}break;
+  case "setmin":unlockSound();clearInterval(show.tick);show.until=0;show.left=b.dataset.m*60;show.timed=true;startPause();break;
+  case "prevstep":setStep(show.i-1);break;
+  case "nextstep":setStep(show.i+1);break;
+  case "fullscreen":document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();break;
+  case "leave":if(document.fullscreenElement)document.exitFullscreen();location.hash="home";break;
   case "addstep":(l.plan??=[]).push({time:"",activity:"",resource:""});save(l);render();break;
   case "delstep":if(confirm("Remove this step?")){l.plan.splice(b.dataset.i,1);save(l);render()}break;
   case "export":{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({colors,lessons},null,1)],{type:"application/json"}));a.download="lessons.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);break}
@@ -557,7 +739,7 @@ document.addEventListener("click",e=>{
   case "undo":undo?.();break;
   case "group":{const n=roster(),size=Math.max(2,+$("#size").value||2);store.set("size",size);const count=Math.max(1,Math.floor(n.length/size));groups=n.length?Array.from({length:count},()=>[]):[];shuffle(n).forEach((x,i)=>groups[i%count].push(x));render();break}
   case "pick":{const n=roster();picked=n.length?shuffle(n)[0]:"";render();break}
-  case "timer":{clearInterval(timer);const end=Date.now()+b.dataset.m*60000;const tick=()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));const c=$("#clock");if(c)c.textContent=left?clock():"Time is up";if(!left)clearInterval(timer)};tick();timer=setInterval(tick,250);break}
+  case "timer":{unlockSound();clearInterval(timer);const end=Date.now()+b.dataset.m*60000;const tick=()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));const c=$("#clock");if(c)c.textContent=left?clock():"Time is up";if(!left){clearInterval(timer);beep()}};tick();timer=setInterval(tick,250);break}
   case "stop":clearInterval(timer);left=0;render();break;
  }
 });
