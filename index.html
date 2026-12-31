@@ -182,13 +182,10 @@ function setup(){
 const COURSES=["World History","American History"];
 const PALETTE={Blue:"#2f7cf6",Red:"#e5484d",Green:"#30a46c",Gold:"#e2a400",Purple:"#8e5cf0",Teal:"#12a5a0",Orange:"#f2761b",Pink:"#e54b9a",Olive:"#8a9a1f",Brown:"#a0714f",Slate:"#64748b",Sky:"#3ab0ea"};
 const unitsOf=c=>[...new Set(lessons.filter(l=>l.course===c).map(l=>l.unit))];
-function color(course,unit){
- const saved=PALETTE[colors[unit?course+"/"+unit:course]?.name];
- if(saved)return saved;
- const at=Math.max(0,COURSES.indexOf(course)),all=Object.values(PALETTE);
- return unit?all[2+(unitsOf(course).indexOf(unit)+at*5)%10]:all[at];
-}
-const paint=(course,unit)=>`style="--c:${color(course,unit)}"`;
+// One color per class, so every unit in a class matches.
+const CLASS_COLORS={"World History":"Teal","American History":"Red"};
+const color=course=>PALETTE[colors[course]?.name]||PALETTE[CLASS_COLORS[course]]||PALETTE.Slate;
+const paint=course=>`style="--c:${color(course)}"`;
 const STATUSES=["Not started","In progress","Done"];
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const day=s=>new Date(s+"T12:00");
@@ -238,8 +235,8 @@ const ART={hero:["https://images.metmuseum.org/CRDImages/ep/original/DT1418.jpg"
 function home(){
  const d=startDate(),found=on(d);
  main.innerHTML=`<section class="hero" style="--art:url(${ART.hero[0]})" title="${ART.hero[1]}"><h1>Teaching Hub</h1>
- ${found.length?`<p class="sub">${fmt(day(d),{weekday:"long",month:"long",day:"numeric"})}</p><div class="next">${found.map(l=>`<div class="glass" ${paint(l.course,l.unit)}><div><span class="course" ${paint(l.course)}>${esc(l.course)}</span><h2><a href="#lesson/${esc(l.id)}">${esc(l.title)}</a></h2></div>${files(l,3)}</div>`).join("")}</div>`:""}</section>
- <div class="tiles">${COURSES.map(c=>`<section class="tile"><img src="${ART[c][0]}" alt="${ART[c][1]}"><div><h2><a href="#topics?course=${encodeURIComponent(c)}">${c}</a></h2><div class="links">${unitsOf(c).map(u=>`<a class="chip" ${paint(c,u)} href="#topics?course=${encodeURIComponent(c)}&unit=${encodeURIComponent(u)}">${esc(u)}</a>`).join("")}</div></div></section>`).join("")}</div>`;
+ ${found.length?`<p class="sub">${fmt(day(d),{weekday:"long",month:"long",day:"numeric"})}</p><div class="next">${found.map(l=>`<div class="glass" ${paint(l.course)}><div><span class="course" ${paint(l.course)}>${esc(l.course)}</span><h2><a href="#lesson/${esc(l.id)}">${esc(l.title)}</a></h2></div>${files(l,3)}</div>`).join("")}</div>`:""}</section>
+ <div class="tiles">${COURSES.map(c=>`<section class="tile"><img src="${ART[c][0]}" alt="${ART[c][1]}"><div><h2><a href="#topics?course=${encodeURIComponent(c)}">${c}</a></h2><div class="links">${unitsOf(c).map(u=>`<a class="chip" ${paint(c)} href="#topics?course=${encodeURIComponent(c)}&unit=${encodeURIComponent(u)}">${esc(u)}</a>`).join("")}</div></div></section>`).join("")}</div>`;
 }
 // Cards name each step; the lesson page has the full wording.
 const brief=t=>{
@@ -260,12 +257,12 @@ const steps=(p,full)=>p.map(x=>isTitle(x)?`<li class="head"><span>${esc(full?x.a
 const peekLink=l=>{const q=route().q;q.set("lesson",l.id);return "#calendar?"+q};
 const block=(l,days)=>{
  const plans=plansFor(l,days);
- return `<div class="block" ${paint(l.course,l.unit)}><div><h3><a href="${esc(peekLink(l))}">${esc(l.title)}</a></h3><small>${esc(l.unit)}</small></div>${plans.length?`<div class="plans" style="--n:${plans.length}">${plans.map(p=>`<ol class="steps">${steps(p.slice(0,p.length>9?8:9))}${p.length>9?`<li><span>Show all steps</span></li>`:""}</ol>`).join("")}</div>`:""}${files(l,days.length>1?6:4)}</div>`;
+ return `<div class="block" ${paint(l.course)}><div><h3><a href="${esc(peekLink(l))}">${esc(l.title)}</a></h3><small>${esc(l.unit)}</small></div>${plans.length?`<div class="plans" style="--n:${plans.length}">${plans.map(p=>`<ol class="steps">${steps(p.slice(0,p.length>9?8:9))}${p.length>9?`<li><span>Show all steps</span></li>`:""}</ol>`).join("")}</div>`:""}${files(l,days.length>1?6:4)}</div>`;
 };
 function peek(){
  const r=route(),d=$("#peek"),l=r.view==="calendar"&&lessons.find(x=>x.id===r.q.get("lesson"));
  if(!l){if(d.open)d.close();return}
- d.innerHTML=`<header><h2>${esc(l.title)}</h2><button class="quiet" data-act="close" aria-label="Close">✕</button></header><p ${paint(l.course,l.unit)}>${chip(l)}<span class="meta">${dates(l)}</span><span class="push"></span><a class="go" href="#lesson/${esc(l.id)}">Edit lesson</a></p>${files(l,99)}${l.plan?.length?`<ol class="full">${steps(l.plan,true)}</ol>`:""}`;
+ d.innerHTML=`<header><h2>${esc(l.title)}</h2><button class="quiet" data-act="close" aria-label="Close">✕</button></header><p ${paint(l.course)}>${chip(l)}<span class="meta">${dates(l)}</span><span class="push"></span><a class="go" href="#lesson/${esc(l.id)}">Edit lesson</a></p>${files(l,99)}${l.plan?.length?`<ol class="full">${steps(l.plan,true)}</ol>`:""}`;
  if(!d.open)d.showModal();d.scrollTop=0;
 }
 $("#peek").addEventListener("close",()=>{const r=route();if(r.view==="calendar"&&r.q.has("lesson")){r.q.delete("lesson");history.replaceState(null,"","#calendar?"+r.q)}});
@@ -291,7 +288,7 @@ function calendar(q){
    weeks++;
    const week=[0,1,2,3,4].map(i=>add(d,i)),keys=week.map(iso);
    const seen=[...new Set(week.flatMap(x=>on(iso(x))))];
-   rows+=`<div class="wk">${week.map((x,i)=>`<div class="cell${x.getMonth()!==first.getMonth()?" out":""}" style="grid-column:${i+1}"></div><span class="num${iso(x)===iso(new Date())?" today":""}" style="grid-column:${i+1}">${x.getDate()}</span>`).join("")}${seen.map(l=>{const has=keys.map((k,i)=>l.start<=k&&(l.end||l.start)>=k?i:-1).filter(i=>i>=0);return `<a class="ev" style="--c:${color(l.course,l.unit)};grid-column:${has[0]+1}/span ${has.length}" title="${esc(l.course)}, ${esc(l.unit)}" href="${esc(peekLink(l))}">${esc(l.title)}</a>`}).join("")}</div>`;
+   rows+=`<div class="wk">${week.map((x,i)=>`<div class="cell${x.getMonth()!==first.getMonth()?" out":""}" style="grid-column:${i+1}"></div><span class="num${iso(x)===iso(new Date())?" today":""}" style="grid-column:${i+1}">${x.getDate()}</span>`).join("")}${seen.map(l=>{const has=keys.map((k,i)=>l.start<=k&&(l.end||l.start)>=k?i:-1).filter(i=>i>=0);return `<a class="ev" style="--c:${color(l.course)};grid-column:${has[0]+1}/span ${has.length}" title="${esc(l.course)}, ${esc(l.unit)}" href="${esc(peekLink(l))}">${esc(l.title)}</a>`}).join("")}</div>`;
   }
   body=`<div class="heads">${[0,1,2,3,4].map(i=>`<h2>${fmt(add(monday(first),i),{weekday:"short"})}</h2>`).join("")}</div><div class="month" style="--weeks:${weeks}">${rows}</div>`;
  }
@@ -327,7 +324,7 @@ function lesson(id){
   const list=l.links.map((k,i)=>[k,i]).filter(([k])=>type.split(" ").includes(k.type));
   return list.length?(name?`<h2>${name}</h2>`:"")+list.map(([k,i])=>`<div class="row"><a href="${esc(safe(k.url))}" target="_blank" rel="noopener"><span>${esc(k.label)}</span></a><button class="quiet" data-act="remove" data-i="${i}" aria-label="Remove ${esc(k.label)}">✕</button></div>`).join(""):"";
  };
- main.innerHTML=`<div class="title" ${paint(l.course,l.unit)}><div><p><span class="course" ${paint(l.course)}>${esc(l.course)}</span>${chip(l)}</p><h1>${esc(l.title)}</h1></div><div class="fields">
+ main.innerHTML=`<div class="title" ${paint(l.course)}><div><p><span class="course" ${paint(l.course)}>${esc(l.course)}</span>${chip(l)}</p><h1>${esc(l.title)}</h1></div><div class="fields">
  <label>Start date<input type="date" data-field="start" value="${esc(l.start)}"></label>
  <label>End date<input type="date" data-field="end" value="${esc(l.end)}"></label>
  <label>Status<select data-field="status">${STATUSES.map(s=>`<option${s===l.status?" selected":""}>${s}</option>`).join("")}</select></label>
@@ -363,15 +360,15 @@ function list(q){
  const sort=q.get("sort")||"",key={name:l=>l.title.trim().toLowerCase(),date:l=>l.start||"9999",status:l=>STATUSES.indexOf(l.status)}[sort];
  const unitCell=l=>`<select class="tag" data-field="unit" data-id="${esc(l.id)}" aria-label="Unit">${unitsOf(l.course).map(u=>`<option${u===l.unit?" selected":""}>${esc(u)}</option>`).join("")}</select>`;
  const date=(l,k,n)=>`<input type="date" data-field="${k}" data-id="${esc(l.id)}" aria-label="${n}" value="${esc(l[k])}">`;
- const tr=l=>`<tr ${paint(l.course,l.unit)}><td class="title-cell"><a href="#lesson/${esc(l.id)}">${esc(l.title)}</a></td>${key?`<td class="opt">${unitCell(l)}</td>`:""}<td class="opt">${date(l,"start","Start date")}</td><td class="opt">${date(l,"end","End date")}</td><td class="files">${files(l,2)}</td><td><select data-field="status" data-id="${esc(l.id)}" aria-label="Status">${STATUSES.map(x=>`<option${x===l.status?" selected":""}>${x}</option>`).join("")}</select></td></tr>`;
- const btn=(c,u)=>`<button class="quiet" data-act="color" data-course="${esc(c)}"${u?` data-unit="${esc(u)}"`:""}>Change color</button>`;
+ const tr=l=>`<tr ${paint(l.course)}><td class="title-cell"><a href="#lesson/${esc(l.id)}">${esc(l.title)}</a></td>${key?`<td class="opt">${unitCell(l)}</td>`:""}<td class="opt">${date(l,"start","Start date")}</td><td class="opt">${date(l,"end","End date")}</td><td class="files">${files(l,2)}</td><td><select data-field="status" data-id="${esc(l.id)}" aria-label="Status">${STATUSES.map(x=>`<option${x===l.status?" selected":""}>${x}</option>`).join("")}</select></td></tr>`;
+ const btn=c=>`<button class="quiet" data-act="color" data-course="${esc(c)}">Change color</button>`;
  let body="",shown=0;
  if(key)body=found.sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:0).slice(0,n).map(tr).join("");
  else for(const c of COURSES){let first=true;for(const u of unitsOf(c)){
   const part=found.filter(l=>l.course===c&&l.unit===u).slice(0,Math.max(0,n-shown));shown+=part.length;
   if(!part.length)continue;
   if(first)body+=`<tr class="group"><td colspan="5"><div><h2 class="course" ${paint(c)}>${c}</h2>${btn(c)}</div></td></tr>`;first=false;
-  body+=`<tr class="group"><td colspan="5"><div><h3 class="chip" ${paint(c,u)}>${esc(u)}</h3>${btn(c,u)}</div></td></tr>${part.map(tr).join("")}`;
+  body+=`<tr class="group"><td colspan="5"><div><h3 class="chip" ${paint(c)}>${esc(u)}</h3></div></td></tr>${part.map(tr).join("")}`;
  }}
  const th=(k,name,cls="",w="")=>`<th${cls?` class="${cls}"`:""}${w?` style="width:${w}"`:""}${sort===k&&k?' aria-sort="ascending"':""}><button class="quiet" data-act="sort" data-sort="${k}">${name}${sort===k&&k?" ↑":""}</button></th>`;
  $("#list").innerHTML=body?`<table class="sheet"><thead><tr>${th("name","Name")}${key?th("","Unit","opt","124px"):""}${th("date","Start","opt","140px")}<th class="opt" style="width:140px"><button class="quiet" disabled>End</button></th><th class="files" style="width:34%"><button class="quiet" disabled>Files</button></th>${th("status","Status","","128px")}</tr></thead><tbody>${body}</tbody></table>${found.length>n?`<p><button data-act="more">Show more</button></p>`:""}`:`<p class="meta">No lessons match</p>`;
@@ -395,10 +392,10 @@ function tools(q){
 }
 const roster=()=>($("#names")?.value||"").split("\n").map(s=>s.trim()).filter(Boolean);
 
-function pickColor(course,unit){
- const d=$("#dlg"),now=color(course,unit);
- d.innerHTML=`<form method="dialog"><h1>${esc(unit||course)} color</h1><div class="swatches">${Object.entries(PALETTE).map(([n,c])=>`<button value="${n}" style="--c:${c}" aria-pressed="${c===now}">${n}</button>`).join("")}</div><button class="quiet" value="">Cancel</button></form>`;
- d.onclose=()=>{if(!d.returnValue)return;colors[unit?course+"/"+unit:course]={name:d.returnValue,updated:Date.now()};save();const y=scrollY;render();scrollTo(0,y)};
+function pickColor(course){
+ const d=$("#dlg"),now=color(course);
+ d.innerHTML=`<form method="dialog"><h1>${esc(course)} color</h1><div class="swatches">${Object.entries(PALETTE).map(([n,c])=>`<button value="${n}" style="--c:${c}" aria-pressed="${c===now}">${n}</button>`).join("")}</div><button class="quiet" value="">Cancel</button></form>`;
+ d.onclose=()=>{if(!d.returnValue)return;colors[course]={name:d.returnValue,updated:Date.now()};save();const y=scrollY;render();scrollTo(0,y)};
  d.returnValue="";d.showModal();
 }
 function ask(title,fields,button,done){
@@ -415,7 +412,7 @@ document.addEventListener("click",e=>{
  switch(b.dataset.act){
   case "import":$("#file").click();break;
   case "sync":setup();break;
-  case "color":pickColor(b.dataset.course,b.dataset.unit);break;
+  case "color":pickColor(b.dataset.course);break;
   case "addstep":(l.plan??=[]).push({time:"",activity:"",resource:""});save(l);render();break;
   case "delstep":if(confirm("Remove this step?")){l.plan.splice(b.dataset.i,1);save(l);render()}break;
   case "export":{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({colors,lessons},null,1)],{type:"application/json"}));a.download="lessons.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);break}
