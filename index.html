@@ -68,11 +68,6 @@ button.quiet,#nav #sync{background:none;color:var(--muted)}button.quiet:hover,#s
 .sheet .title-cell a{display:block;font-weight:500;text-decoration:none;padding:7px 8px}.sheet .title-cell a:hover{text-decoration:underline;text-underline-offset:3px}
 .sheet input,.sheet select{height:32px;width:100%;background-color:transparent;padding:0 4px;border-radius:6px;font-size:14px;font-weight:400}.sheet select{background-position:right 6px center;padding-right:20px}.sheet input:hover,.sheet select:hover{background-color:var(--field)}
 .sheet input[value=""]:not(:hover,:focus){color:transparent}.sheet input[value=""]:not(:hover,:focus)::-webkit-calendar-picker-indicator{opacity:0}
-/* A ring of small flags around calendar lessons; the class color stays inside. */
-.ev.flags,.block.flags{--ring:6px;border:var(--ring) solid transparent;background:linear-gradient(var(--fill),var(--fill)) padding-box,var(--top) left top/auto var(--ring) repeat-x border-box,var(--top) left bottom/auto var(--ring) repeat-x border-box,var(--side-flags) left top/var(--ring) auto repeat-y border-box,var(--side-flags) right top/var(--ring) auto repeat-y border-box,var(--base)}
-.ev.flags{--fill:color-mix(in srgb,var(--c) 32%,var(--base));padding:2px 5px}.ev.flags:hover{--fill:color-mix(in srgb,var(--c) 44%,var(--base))}
-.block.flags{--ring:8px;--fill:color-mix(in srgb,var(--c) 24%,var(--base));padding:8px 8px 9px}.block.flags:hover{--fill:color-mix(in srgb,var(--c) 32%,var(--base))}
-.flags.us{--top:var(--us-top);--side-flags:var(--us-side)}.flags.world{--top:var(--world-top);--side-flags:var(--world-side)}
 .sheet td.files{padding-top:6px;padding-bottom:6px}.sheet .go{padding:3px 8px}.sheet .when{font-size:13px;color:var(--muted);white-space:nowrap}.sheet td.act{text-align:right;padding:0}.sheet .act button{height:28px;font-size:13px;font-weight:400;padding:0 8px}.sheet tr.off td>*{opacity:.5}.sheet tr.off td.act>*{opacity:1}
 .fold{display:flex;align-items:center;gap:8px;height:auto!important;padding:0!important;background:none!important}.fold::before{content:"▾";width:12px;color:var(--muted)}.fold[aria-expanded=false]::before{content:"▸"}
 .ev,.block{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}.dragging{opacity:.4}.cell.drop,.lanes>h2.drop{box-shadow:inset 0 0 0 2px #2f7cf6;background:#2f7cf61f}body.drag,body.drag *{cursor:grabbing!important}
@@ -249,33 +244,6 @@ const folded=new Set(store.get("th.folded",[]));
 let showHidden=false;
 const PALETTE={Blue:"#2f7cf6",Red:"#e5484d",Green:"#30a46c",Gold:"#e2a400",Purple:"#8e5cf0",Teal:"#12a5a0",Orange:"#f2761b",Pink:"#e54b9a",Olive:"#8a9a1f",Brown:"#a0714f",Slate:"#64748b",Sky:"#3ab0ea"};
 const unitsOf=c=>[...new Set(lessons.filter(l=>l.course===c).map(l=>l.unit))];
-// Little flags, each drawn 30 by 20, strung into the strips that outline calendar lessons.
-const bar=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
-const dot=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
-const across=(...c)=>c.map((f,i)=>bar(0,i*20/c.length,30,20/c.length,f)).join("");
-const down=(...c)=>c.map((f,i)=>bar(i*10,0,10,20,f)).join("");
-const US=bar(0,0,30,20,"#fff")+[0,1,2,3].map(i=>bar(0,i*5.7,30,2.9,"#c8102e")).join("")+bar(0,0,15,11.5,"#0a3161")+[3,7.5,12].flatMap(x=>[3,8].map(y=>dot(x,y,1.3,"#fff"))).join("");
-const WORLD=[
- down("#0055a4","#fff","#ef4135"),
- bar(0,0,30,20,"#fff")+dot(15,10,6,"#bc002d"),
- bar(0,0,30,20,"#009b3a")+`<path d="M15 2L28 10L15 18L2 10Z" fill="#ffdf00"/>`+dot(15,10,4.5,"#002776"),
- across("#000","#d00","#ffce00"),
- bar(0,0,30,20,"#012169")+`<path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="7"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="4"/>`,
- across("#f93","#fff","#138808")+dot(15,10,2.6,"#000080"),
- bar(0,0,30,20,"#006aa7")+bar(9,0,4,20,"#fecc02")+bar(0,8,30,4,"#fecc02"),
- bar(0,0,30,20,"#de2910")+dot(7,6,3.5,"#ffde00"),
- down("#006847","#fff","#ce1126")+dot(15,10,3,"#8c6a3f")];
-// The gap keeps each flag separate, so a row of one flag still reads as flags.
-const strip=(flags,w,h,vertical,gap=0)=>{
- const sw=vertical?w:w+gap,sh=vertical?h+gap:h,W=vertical?w:sw*flags.length,H=vertical?sh*flags.length:h;
- const body=flags.map((f,i)=>`<svg x="${vertical?0:i*sw}" y="${vertical?i*sh:0}" width="${w}" height="${h}" viewBox="0 0 30 20" preserveAspectRatio="none">${f}</svg>`).join("");
- return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`)}")`;
-};
-for(const [name,flags] of [["us",[US]],["world",WORLD]]){
- document.documentElement.style.setProperty(`--${name}-top`,strip(flags,13,8,false,name==="us"?3:0));
- document.documentElement.style.setProperty(`--${name}-side`,strip(flags,8,7,true,name==="us"?2:0));
-}
-const flagged=c=>c==="American History"?"flags us":"flags world";
 // One color per class, so every unit in a class matches.
 const CLASS_COLORS={"World History":"Teal","American History":"Red"};
 const color=course=>PALETTE[colors[course]?.name]||PALETTE[CLASS_COLORS[course]]||PALETTE.Slate;
@@ -340,7 +308,7 @@ const hasSlides=l=>l.links.some(k=>/slide|ppt|presentation|deck/i.test(k.label+"
 const planEnd=p=>Math.max(0,...p.map(x=>+(timeOf(x).match(/(\d+)\s*[-\u2013]\s*(\d+)/)?.[2]||0)));
 const upcoming=(from,n)=>{const out=[];let d=isSchool(from)?from:nextSchool(from);while(out.length<n){out.push(d);d=nextSchool(d)}return out};
 const span=list=>list.length>1?`${short(list[0])} to ${short(list.at(-1))}`:short(list[0]);
-const todayCard=(l,d)=>{const p=stepsOn(l,d);return `<div class="block ${flagged(l.course)}" ${paint(l.course)}><div><small>${esc(l.course)} \u00b7 ${esc(l.unit)}</small><h3><a href="#lesson/${esc(l.id)}">${esc(l.title)}</a></h3></div>${files(l,99)}${p.length?`<ol class="steps">${steps(p)}</ol>`:`<small>No plan steps yet.</small>`}<div><button class="primary" data-go="present/${esc(l.id)}" data-date="${d}">Start class</button></div></div>`};
+const todayCard=(l,d)=>{const p=stepsOn(l,d);return `<div class="block" ${paint(l.course)}><div><small>${esc(l.course)} \u00b7 ${esc(l.unit)}</small><h3><a href="#lesson/${esc(l.id)}">${esc(l.title)}</a></h3></div>${files(l,99)}${p.length?`<ol class="steps">${steps(p)}</ol>`:`<small>No plan steps yet.</small>`}<div><button class="primary" data-go="present/${esc(l.id)}" data-date="${d}">Start class</button></div></div>`};
 function attention(){
  const today=iso(new Date()),next=upcoming(today,10),rows=[];
  const row=(text,href,c)=>rows.push(`<li ${paint(c)}><a href="${href}"><span class="course">${esc(c)}</span> ${text}</a></li>`);
@@ -477,7 +445,7 @@ const steps=(p,full)=>p.map(x=>isTitle(x)?`<li class="head"><span>${esc(full?x.a
 const peekLink=l=>{const q=route().q;q.set("lesson",l.id);return "#calendar?"+q};
 const block=(l,days)=>{
  const plans=plansFor(l,days);
- return `<div class="block ${flagged(l.course)}" data-id="${esc(l.id)}" ${paint(l.course)}><div><h3><a href="${esc(peekLink(l))}">${esc(l.title)}</a></h3><small>${esc(l.unit)}</small></div>${plans.length?`<div class="plans" style="--n:${plans.length}">${plans.map(p=>`<ol class="steps">${steps(p.slice(0,p.length>9?8:9))}${p.length>9?`<li><span>Show all steps</span></li>`:""}</ol>`).join("")}</div>`:""}${files(l,days.length>1?6:4)}</div>`;
+ return `<div class="block" data-id="${esc(l.id)}" ${paint(l.course)}><div><h3><a href="${esc(peekLink(l))}">${esc(l.title)}</a></h3><small>${esc(l.unit)}</small></div>${plans.length?`<div class="plans" style="--n:${plans.length}">${plans.map(p=>`<ol class="steps">${steps(p.slice(0,p.length>9?8:9))}${p.length>9?`<li><span>Show all steps</span></li>`:""}</ol>`).join("")}</div>`:""}${files(l,days.length>1?6:4)}</div>`;
 };
 function peek(){
  const r=route(),d=$("#peek"),l=r.view==="calendar"&&lessons.find(x=>x.id===r.q.get("lesson"));
@@ -508,7 +476,7 @@ function calendar(q){
    weeks++;
    const week=[0,1,2,3,4].map(i=>add(d,i)),keys=week.map(iso);
    const seen=[...new Set(week.flatMap(x=>on(iso(x))))];
-   rows+=`<div class="wk" data-week="${keys[0]}">${week.map((x,i)=>`<div class="cell${x.getMonth()!==first.getMonth()?" out":""}${isOff(keys[i])?" off":""}" style="grid-column:${i+1}/${i+2}"></div>${info(keys[i])?`<span class="tag2 dayname" style="grid-column:${i+1}" title="${esc(info(keys[i]).label)}">${esc(info(keys[i]).label)}</span>`:""}<span class="num${iso(x)===iso(new Date())?" today":""}" style="grid-column:${i+1}">${x.getDate()}</span>`).join("")}${seen.map(l=>{const has=keys.map((k,i)=>on(k).includes(l)?i:-1).filter(i=>i>=0);const runs=[];for(const i of has){const last=runs.at(-1);last&&last[0]+last[1]===i?last[1]++:runs.push([i,1])}return runs.map(([at,len])=>`<a class="ev ${flagged(l.course)}" draggable="false" data-id="${esc(l.id)}" style="--c:${color(l.course)};grid-column:${at+1}/span ${len}" title="${esc(l.course)}, ${esc(l.unit)}" href="${esc(peekLink(l))}">${esc(l.title)}</a>`).join("")}).join("")}</div>`;
+   rows+=`<div class="wk" data-week="${keys[0]}">${week.map((x,i)=>`<div class="cell${x.getMonth()!==first.getMonth()?" out":""}${isOff(keys[i])?" off":""}" style="grid-column:${i+1}/${i+2}"></div>${info(keys[i])?`<span class="tag2 dayname" style="grid-column:${i+1}" title="${esc(info(keys[i]).label)}">${esc(info(keys[i]).label)}</span>`:""}<span class="num${iso(x)===iso(new Date())?" today":""}" style="grid-column:${i+1}">${x.getDate()}</span>`).join("")}${seen.map(l=>{const has=keys.map((k,i)=>on(k).includes(l)?i:-1).filter(i=>i>=0);const runs=[];for(const i of has){const last=runs.at(-1);last&&last[0]+last[1]===i?last[1]++:runs.push([i,1])}return runs.map(([at,len])=>`<a class="ev" draggable="false" data-id="${esc(l.id)}" style="--c:${color(l.course)};grid-column:${at+1}/span ${len}" title="${esc(l.course)}, ${esc(l.unit)}" href="${esc(peekLink(l))}">${esc(l.title)}</a>`).join("")}).join("")}</div>`;
   }
   body=`<div class="heads">${[0,1,2,3,4].map(i=>`<h2>${fmt(add(monday(first),i),{weekday:"short"})}</h2>`).join("")}</div><div class="month" style="--weeks:${weeks}">${rows}</div>`;
  }
