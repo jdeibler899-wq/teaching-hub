@@ -52,15 +52,20 @@ dialog form{display:flex;flex-direction:column;gap:12px}
 .empty{padding:64px 0;text-align:center}
 .error{color:var(--danger)}
 [hidden]{display:none!important}
+#sync{margin-left:auto;height:auto;padding:6px 0;font-size:14px}
+.plan .step{display:grid;grid-template-columns:90px minmax(0,2fr) minmax(0,1fr) 40px;gap:8px;margin-bottom:8px;align-items:start}
+.plan textarea,.text textarea{height:auto;resize:vertical}
+.text{margin-top:8px;max-width:800px}
 @media(max-width:760px){
  .days,.cols{grid-template-columns:1fr}
+ .plan .step{grid-template-columns:minmax(0,1fr) 40px;border-bottom:1px solid var(--line);padding-bottom:8px}.plan .step textarea{grid-column:1}.plan .step button{grid-column:2;grid-row:1}
  .month .day{min-height:0}.month .day.blank,.month .day.none{display:none}
 }
 </style>
 </head>
 <body>
 <div class="page">
-<nav id="nav"><a href="#calendar">Calendar</a><a href="#topics">Topics</a><a href="#tools">Tools</a></nav>
+<nav id="nav"><a href="#calendar">Calendar</a><a href="#topics">Topics</a><a href="#tools">Tools</a><button class="quiet" id="sync" data-act="sync">Set up sync</button></nav>
 <main id="main"></main>
 </div>
 <input type="file" id="file" accept=".json,application/json" hidden>
@@ -75,7 +80,54 @@ const store={
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{alert("This browser could not save your change.")}}
 };
 let lessons=store.get("lessons",[]);
-const save=()=>store.set("lessons",lessons);
+const save=l=>{if(l)l.updated=Date.now();store.set("lessons",lessons);queueSync()};
+const REPO="jdeibler899-wq/teaching-data",API=`https://api.github.com/repos/${REPO}/contents/lessons.json`;
+let syncing=false,again=false,wait=null;
+const token=()=>store.get("th.token","");
+const status=t=>{$("#sync").textContent=t};
+const queueSync=()=>{if(!token())return;clearTimeout(wait);wait=setTimeout(sync,1500)};
+const b64=s=>{const b=new TextEncoder().encode(s);let out="";for(let i=0;i<b.length;i+=32768)out+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(out)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+const gh=(url,opt={})=>fetch(url,{cache:"no-store",...opt,headers:{Authorization:`Bearer ${token()}`,Accept:"application/vnd.github+json"}});
+// Lessons are matched by id and the most recently edited copy wins.
+function merge(mine,theirs){
+ const out=new Map(theirs.map(l=>[l.id,l]));
+ for(const l of mine){const t=out.get(l.id);if(!t||(l.updated||0)>(t.updated||0))out.set(l.id,l)}
+ return [...out.values()];
+}
+async function sync(){
+ if(!token())return;
+ if(syncing){again=true;return}
+ syncing=true;status("Syncing…");
+ try{
+  for(let tries=0;;tries++){
+   const res=await gh(API);
+   let sha,theirs=[];
+   if(res.ok){
+    const file=await res.json();sha=file.sha;
+    const content=file.content||(await (await gh(file.git_url)).json()).content;
+    theirs=JSON.parse(unb64(content)).lessons;
+   }else if(res.status!==404)throw res.status;
+   const merged=merge(lessons,theirs),changed=JSON.stringify(merged)!==JSON.stringify(lessons);
+   lessons=merged;store.set("lessons",lessons);
+   if(changed&&!$("#dlg").open&&!document.activeElement?.matches("input,textarea,select"))render();
+   if(JSON.stringify(merged)===JSON.stringify(theirs)||!merged.length)break;
+   const put=await gh(API,{method:"PUT",body:JSON.stringify({message:"Update lessons",content:b64(JSON.stringify({lessons:merged},null,1)),sha})});
+   if(put.ok)break;
+   if(![409,422].includes(put.status)||tries>2)throw put.status;
+  }
+  status("Synced");
+ }catch(e){status(e===401?"Sync key rejected":e===403||e===404?"Sync key has no access":"Not synced")}
+ syncing=false;
+ if(again){again=false;queueSync()}
+}
+function setup(){
+ ask("Sync",`<p class="meta">Paste a GitHub key that can read and write ${REPO}. It is kept in this browser only.</p><label>Key<input name="key" type="password" autocomplete="off" placeholder="${token()?"Saved. Paste to replace":""}"></label>${token()?`<label class="meta"><span><input type="checkbox" name="off" style="height:auto"> Stop syncing on this device</span></label>`:""}`,"Save",f=>{
+  if(f.off){store.set("th.token","");status("Set up sync");return}
+  if(f.key.trim())store.set("th.token",f.key.trim());
+  sync();
+ });
+}
 const COURSES=["World History","American History"];
 const STATUSES=["Not started","In progress","Done"];
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -105,7 +157,7 @@ function render(){
  });
  if(r.view==="tools") return tools(r.q);
  if(!lessons.length){
-  main.innerHTML=`<div class="empty"><p>No lessons yet.</p><button class="primary" data-act="import">Import lessons file</button></div>`;
+  main.innerHTML=`<div class="empty"><p>No lessons yet.</p><button class="primary" data-act="import">Import lessons file</button> <button data-act="sync">Set up sync</button></div>`;
   return;
  }
  if(r.view==="topics") return topics(r.q);
@@ -165,8 +217,14 @@ function lesson(id){
  <label>Start date<input type="date" data-field="start" value="${esc(l.start)}"></label>
  <label>End date<input type="date" data-field="end" value="${esc(l.end)}"></label>
  <label>Status<select data-field="status">${STATUSES.map(s=>`<option${s===l.status?" selected":""}>${s}</option>`).join("")}</select></label>
- </div>`;
+ </div>
+ <h2>Lesson plan</h2>
+ <div class="plan">${(l.plan||[]).map((p,i)=>`<div class="step">${[["time","Time"],["activity","Activity"],["resource","Resource"]].map(([k,n])=>`<textarea data-row="${i}" data-col="${k}" rows="${rows(p[k],k==="time"?8:45)}" aria-label="${n}" placeholder="${n}">${esc(p[k])}</textarea>`).join("")}<button class="quiet" data-act="delstep" data-i="${i}" aria-label="Remove step">✕</button></div>`).join("")}</div>
+ <button data-act="addstep">Add step</button>
+ ${[["notes","Notes"],["reflection","Reflection"]].map(([k,n])=>`<div class="text"><label>${n}<textarea data-field="${k}" rows="${Math.max(3,rows(l[k],80))}">${esc(l[k]||"")}</textarea></label></div>`).join("")}`;
 }
+
+const rows=(v,width)=>String(v||"").split("\n").reduce((n,line)=>n+Math.max(1,Math.ceil(line.length/width)),0);
 
 function topics(q){
  const course=q.get("course")||"",unit=q.get("unit")||"",text=q.get("search")||"",n=+q.get("show")||20;
@@ -183,7 +241,7 @@ function topics(q){
 }
 function list(q){
  const course=q.get("course"),unit=q.get("unit"),text=(q.get("search")||"").toLowerCase(),n=+q.get("show")||20;
- const found=lessons.filter(l=>(!course||l.course===course)&&(!unit||l.unit===unit)&&(!text||[l.title,l.unit,...l.links.map(k=>k.label)].join(" ").toLowerCase().includes(text)));
+ const found=lessons.filter(l=>(!course||l.course===course)&&(!unit||l.unit===unit)&&(!text||[l.title,l.unit,l.notes,l.reflection,...(l.plan||[]).flatMap(p=>[p.activity,p.resource]),...l.links.map(k=>k.label)].join(" ").toLowerCase().includes(text)));
  $("#list").innerHTML=found.slice(0,n).map(l=>`<div class="row"><a href="#lesson/${esc(l.id)}"><span>${esc(l.title)}<br><span class="meta">${esc(l.course)}, ${esc(l.unit)}</span></span><span class="meta">${dates(l)}</span></a></div>`).join("")
   +(found.length>n?`<p><button data-act="more">Show more</button></p>`:"")||`<p class="meta">No topics match.</p>`;
 }
@@ -219,10 +277,13 @@ document.addEventListener("click",e=>{
  const r=route(),l=lessons.find(x=>x.id===r.id);
  switch(b.dataset.act){
   case "import":$("#file").click();break;
+  case "sync":setup();break;
+  case "addstep":(l.plan??=[]).push({time:"",activity:"",resource:""});save(l);render();break;
+  case "delstep":if(confirm("Remove this step?")){l.plan.splice(b.dataset.i,1);save(l);render()}break;
   case "export":{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({lessons},null,1)],{type:"application/json"}));a.download="lessons.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);break}
-  case "remove":if(confirm(`Remove "${l.links[b.dataset.i].label}" from this lesson? The file itself is not deleted.`)){l.links.splice(b.dataset.i,1);save();render()}break;
-  case "addlink":ask("Add link",`<label>Name<input name="label" required></label><label>Web address<input name="url" type="url" pattern="https?://.*" required></label><label>Type<select name="type"><option value="material">Material</option><option value="iep">IEP copy</option><option value="plan">Lesson plan</option></select></label>`,"Add link",f=>{l.links.push(f);save();render()});break;
-  case "new":ask("Add topic",`<label>Topic<input name="title" required></label><label>Course<select name="course">${COURSES.map(c=>`<option>${c}</option>`).join("")}</select></label><label>Unit<input name="unit" required></label>`,"Add topic",f=>{const id="n"+Date.now();lessons.push({...f,id,start:"",end:"",status:"Not started",links:[]});save();location.hash="lesson/"+id});break;
+  case "remove":if(confirm(`Remove "${l.links[b.dataset.i].label}" from this lesson? The file itself is not deleted.`)){l.links.splice(b.dataset.i,1);save(l);render()}break;
+  case "addlink":ask("Add link",`<label>Name<input name="label" required></label><label>Web address<input name="url" type="url" pattern="https?://.*" required></label><label>Type<select name="type"><option value="material">Material</option><option value="iep">IEP copy</option><option value="plan">Lesson plan</option></select></label>`,"Add link",f=>{l.links.push(f);save(l);render()});break;
+  case "new":ask("Add topic",`<label>Topic<input name="title" required></label><label>Course<select name="course">${COURSES.map(c=>`<option>${c}</option>`).join("")}</select></label><label>Unit<input name="unit" required></label>`,"Add topic",f=>{const id="n"+Date.now();const added={...f,id,start:"",end:"",status:"Not started",links:[]};lessons.push(added);save(added);location.hash="lesson/"+id});break;
   case "more":r.q.set("show",(+r.q.get("show")||20)+20);history.replaceState(null,"","#topics?"+r.q);list(r.q);break;
   case "group":{const n=roster(),size=Math.max(2,+$("#size").value||2);store.set("size",size);const count=Math.max(1,Math.floor(n.length/size));groups=n.length?Array.from({length:count},()=>[]):[];shuffle(n).forEach((x,i)=>groups[i%count].push(x));render();break}
   case "pick":{const n=roster();picked=n.length?shuffle(n)[0]:"";render();break}
@@ -232,7 +293,8 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
  const t=e.target,r=route();
- if(t.dataset.field){const l=lessons.find(x=>x.id===r.id);l[t.dataset.field]=t.value;if(l.end&&l.end<l.start)l.end="";save();render()}
+ if(t.dataset.field){const l=lessons.find(x=>x.id===r.id);l[t.dataset.field]=t.value;if(l.end&&l.end<l.start)l.end="";save(l);if(t.tagName!=="TEXTAREA")render()}
+ if(t.dataset.col){const l=lessons.find(x=>x.id===r.id);l.plan[t.dataset.row][t.dataset.col]=t.value;save(l)}
  if(t.dataset.filter){r.q.set(t.dataset.filter,t.value);if(t.dataset.filter==="course")r.q.delete("unit");r.q.delete("show");go("topics",Object.fromEntries(r.q))}
  if(t.id==="class"){groups=[];picked="";go("tools",{tab:r.q.get("tab"),class:t.value})}
 });
@@ -247,11 +309,14 @@ $("#file").addEventListener("change",async e=>{
   const data=JSON.parse(await f.text()).lessons;
   if(!Array.isArray(data)||!data.every(l=>l.id&&l.title&&Array.isArray(l.links)))throw 0;
   if(lessons.length&&!confirm("Replace all lessons on this device with this file?"))return;
-  lessons=data;save();render();
+  lessons=data.map(l=>({...l,updated:Date.now()}));save();render();
  }catch{alert("That file is not a lessons file.")}
 });
 addEventListener("hashchange",()=>{render();scrollTo(0,0)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)document.activeElement?.blur();else sync()});
+addEventListener("online",sync);
 render();
+if(token()){status("Syncing…");sync()}
 </script>
 </body>
 </html>
