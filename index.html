@@ -110,6 +110,13 @@ dialog::backdrop{background:#0000003d}dialog form{display:flex;flex-direction:co
 .daycards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin:14px 0 26px}
 .daycards .block{cursor:auto;user-select:text;-webkit-user-select:text;gap:12px;padding:16px 18px 18px}.daycards .block h3{font-size:22px}.daycards .block h3 a::after{content:none}.daycards .steps{font-size:15px}.daycards .steps span:last-child{white-space:normal}.daycards .steps li.head span{width:auto}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:26px;align-items:start;margin-bottom:26px}.duo h2{margin-bottom:6px}
+.coming{margin-bottom:28px}.coming h2,.before h2{margin-bottom:8px}.upday{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 18px;border-top:1px solid var(--line);padding:12px 0}.upday h3{font-size:15px;line-height:1.3}.upday>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
+.ready{border-left:3px solid var(--c);padding-left:12px}.ready>a{display:block;font-weight:600;text-decoration:none;margin-bottom:2px}
+.check{display:flex;gap:8px;align-items:baseline;padding:4px 0}.check label{flex:1;flex-direction:row;align-items:flex-start;gap:9px;font-size:15px;color:var(--fg);cursor:pointer}.check input{width:17px;height:17px;flex:none;margin:2px 0 0;padding:0;accent-color:var(--ink)}.check small{display:block}.check input:checked+span{color:var(--muted);text-decoration:line-through}.check input:checked+span small{text-decoration:none;display:block}
+.t-print{background:#2f7cf624;color:inherit}.t-setup{background:#e2a40030;color:inherit}.t-make{background:#e5484d2b;color:inherit}
+.last{font-size:13px;font-weight:600;color:var(--muted);margin:8px 0 0}.before details{margin-top:10px}.before summary{cursor:pointer;color:var(--muted);font-size:14px}.past{border-left:2px solid var(--line);padding-left:12px;margin-top:10px}.past h3{font-size:15px}.past p{white-space:pre-wrap;font-size:14px;margin-top:6px}
+@media(max-width:700px){.upday{grid-template-columns:minmax(0,1fr)}.upday>div{grid-template-columns:minmax(0,1fr)}}
+@media print{.before{display:none}}
 .items{list-style:none;margin:0;padding:0}.items li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.items li>a,.items li>span:first-child{flex:1;min-width:0}.items button{height:28px;font-size:13px}
 .stage{position:fixed;inset:0;z-index:6;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:24px;text-align:center;overflow:auto}
 .stage h2{font:500 clamp(20px,3vw,34px)/1.2 var(--serif);color:var(--muted)}.stage .now::first-letter{text-transform:uppercase}.stage .now{font-size:clamp(30px,5vw,68px);font-weight:600;line-height:1.15;max-width:22ch}
@@ -460,8 +467,11 @@ const isOff=d=>["off","snow"].includes(info(d)?.kind);
 const isSchool=d=>day(d).getDay()%6!==0&&!isOff(d);
 const nextSchool=d=>{let x=d;for(let i=0;i<120;i++){x=iso(add(day(x),1));if(isSchool(x))return x}return x};
 const dayTag=d=>info(d)?`<span class="tag2">${esc(info(d).label)}</span>`:"";
+// A lesson can be taught more than once: l.start and l.end are this time, l.runs are the times before.
+const runsOf=l=>[...(l.runs||[]),{start:l.start,end:l.end}].filter(r=>r.start);
+const runAt=(l,d)=>runsOf(l).find(r=>r.start<=d&&(r.end||r.start)>=d);
 // A lesson that runs several days skips days off.
-const on=(d)=>lessons.filter(l=>l.start&&l.start<=d&&(l.end||l.start)>=d&&!(isOff(d)&&l.end&&l.end!==l.start)).sort((a,b)=>COURSES.indexOf(a.course)-COURSES.indexOf(b.course));
+const on=(d)=>lessons.filter(l=>{const r=runAt(l,d);return r&&!(isOff(d)&&r.end&&r.end!==r.start)}).sort((a,b)=>COURSES.indexOf(a.course)-COURSES.indexOf(b.course));
 
 function route(){
  const [path,q=""]=location.hash.slice(1).split("?");
@@ -548,15 +558,132 @@ function todoList(){
 ;
 function progress(c){const all=lessons.filter(l=>l.course===c&&!l.hidden),done=all.filter(l=>l.status==="Done").length;return `<p class="meta">${done} of ${all.length} lessons done</p><div class="bar-track" ${paint(c)} role="img" aria-label="${done} of ${all.length} done"><i style="width:${all.length?done/all.length*100:0}%"></i></div>`}
 function home(){
- const today=iso(new Date()),d=homeDay(),found=on(d),after=nextSchool(d),later=on(after);
+ const today=iso(new Date()),d=homeDay(),found=on(d);
  const h=new Date().getHours(),hi=h<12?"Good morning":h<17?"Good afternoon":"Good evening",away=daysAway(d);
  const why=`<p class="hello">${hi}. ${d===today?"Here is today.":`${info(today)?`${esc(info(today).label)} today.`:"No school today."} Next school day is ${away===1?"tomorrow":`in ${away} days`}:`}</p>`;
  main.innerHTML=`${why}<div class="today-head"><h1>${fmt(day(d),{weekday:"long",month:"long",day:"numeric"})}</h1>${dayTag(d)}<span class="push"></span><button data-act="snow">${I("snow")}Snow day</button></div>
  ${weekStrip(d)}
  <div class="daycards">${found.length?found.map(l=>todayCard(l,d)).join(""):`<p class="meta">No lesson is dated for this day.</p>`}</div>
- <div class="duo"><section><h2>Then ${fmt(day(after),{weekday:"long",month:"short",day:"numeric"})} ${dayTag(after)}</h2>${later.length?`<ul class="items">${later.map(l=>`<li ${paint(l.course)}><a href="#lesson/${esc(l.id)}"><span class="course">${esc(l.course)}</span> ${esc(l.title)}</a></li>`).join("")}</ul>`:`<p class="meta">No lesson yet.</p>`}</section>${todoList()}</div>
- <div class="duo">${attention()}</div>
+ ${comingUp()}
+ <div class="duo">${attention()}${todoList()}</div>
  <div class="tiles">${COURSES.map(c=>`<section class="tile"><img src="${ART[c][0]}" alt="${ART[c][1]}" onerror="this.classList.add('gone')"><div><h2><a href="#topics?course=${encodeURIComponent(c)}">${c}</a></h2>${progress(c)}<div class="links">${unitsOf(c).map(u=>`<a class="chip" ${paint(c)} href="#topics?course=${encodeURIComponent(c)}&unit=${encodeURIComponent(u)}">${esc(u)}</a>`).join("")}</div></div></section>`).join("")}</div>`;
+}
+// Things to get ready: printing and set-up read from the lesson, plus anything added by hand (l.prep).
+const PRINT=/hand ?outs?\b|worksheet|packet|workbook|guided notes|note ?sheet|review sheet|study guide|cards\b|game pieces|webquest|rubric|quiz|student doc/i;
+const SETUP=/\bstations?\b|\bcards?\b|\bdice?\b|\bgame\b|poster|jigsaw|gallery walk|gallery check|auction|sticky notes|laptops?|chromebooks?|devices|gimkit|kahoot|simulation/i;
+// In a lesson over several days, "Day 3 worksheet" belongs to day 3 only.
+const otherDay=(l,label,n)=>{const m=label.match(/\bday (\d+)/i);return l.end&&l.end!==l.start&&m&&+m[1]!==n};
+const NO_SETUP=/^(do now|exit ticket|turn and talk|direct instruction|notes|guided notes|connect|report|debrief|share)/i;
+function prepFor(l,d){
+ const n=l.start?dayNo(l,d):1,out=new Map();
+ const put=(type,text,url)=>{const key=type+":"+text;if(!out.has(key))out.set(key,{type,text,url,key})};
+ for(const k of l.links)if(k.type==="material"&&PRINT.test(k.label)&&!/slides/i.test(k.label)&&!otherDay(l,k.label,n))put("print",k.label,k.url);
+ for(const p of stepsOn(l,d))if(!isTitle(p)&&!NO_SETUP.test(p.activity)&&SETUP.test(p.activity+" "+p.resource))put("setup",brief(p.activity).replace(/^Activity, /i,"").split(/: |\. |\n/)[0].slice(0,90));
+ for(const x of l.prep||[])if(!x.day||x.day===n)put(x.type,x.text);
+ return [...out.values()];
+}
+const byId=id=>lessons.find(x=>x.id===id);
+// Earlier times this lesson was taught: its own past dates, and the lessons it was built from (l.from).
+const taughtBefore=l=>[
+ ...(l.from||[]).map(byId).filter(Boolean).flatMap(x=>[...(x.runs||[]),x].map(r=>({id:x.id,title:x.title,start:r.start,end:r.end,reflection:r.reflection,notes:r===x?x.notes:""}))),
+ ...(l.runs||[]).map(r=>({id:l.id,title:l.title,start:r.start,end:r.end,reflection:r.reflection}))
+].filter(h=>h.reflection||h.notes);
+// The lines of a reflection that ask for something different next time.
+const ASK=/^(change|try next time|needs a serious look|follow up|remember|slides|after class)\b[^:]*:\s*(.*)$/i;
+function changes(text){
+ const out=[];let list=false;
+ for(const raw of (text||"").split("\n")){
+  const line=raw.trim(),m=line.match(ASK);
+  if(m){list=!m[2];if(m[2])out.push(m[2])}
+  else if(list&&/^[-\u2022*]\s+/.test(line))out.push(line.replace(/^[-\u2022*]\s+/,""));
+  else list=false;
+ }
+ return out;
+}
+// l.fixes is a checked list (were last time's changes made?). A reflection nobody has checked is read line by line.
+function fixesFor(l){
+ const out=new Map((l.fixes||[]).map(f=>[f.text,{...f}]));
+ for(const h of taughtBefore(l))if(l.checked?.[h.id]!==(h.reflection||"").length)for(const text of changes(h.reflection))if(!out.has(text))out.set(text,{text,done:false});
+ for(const f of out.values())if(l.acted&&f.text in l.acted)f.done=l.acted[f.text];
+ return [...out.values()];
+}
+const isReady=(l,key)=>(l.ready||[]).includes(key);
+const check=(l,kind,key,on,label,extra="")=>`<div class="check"><label><input type="checkbox" data-tick="${kind}" data-id="${esc(l.id)}" data-key="${esc(key)}"${on?" checked":""}><span>${label}</span></label>${extra}</div>`;
+const WHAT={print:"Print",setup:"Set up",make:"Make"};
+const prepRow=(l,p)=>check(l,"prep",p.key,isReady(l,p.key),`<b class="tag2 t-${p.type}">${WHAT[p.type]||"Set up"}</b> ${esc(p.text)}`,p.url?`<a class="meta" href="${esc(safe(p.url))}" target="_blank" rel="noopener">Open</a>`:"");
+const fixRow=(l,f)=>check(l,"fix",f.text,f.done,`${esc(f.text)}${f.why?`<small class="meta">${esc(f.why)}</small>`:""}`);
+// The next school days: printing and set-up for a week, changes from last time for two.
+function comingUp(){
+ const seen=new Set(),out=[];
+ upcoming(homeDay(),10).forEach((d,i)=>{
+  const rows=[];
+  for(const l of on(d).filter(l=>!l.hidden&&l.status!=="Done"&&runAt(l,d).start===l.start)){
+   const prep=i<5?prepFor(l,d).filter(p=>!seen.has(l.id+p.key)):[];
+   prep.forEach(p=>seen.add(l.id+p.key));
+   const open=prep.filter(p=>!isReady(l,p.key)),last=seen.has(l.id)?[]:fixesFor(l).filter(f=>!f.done);
+   seen.add(l.id);
+   if(open.length||last.length)rows.push(`<div class="ready" ${paint(l.course)}><a href="#lesson/${esc(l.id)}"><span class="course">${esc(l.course)}</span> ${esc(l.title)}</a>${open.map(p=>prepRow(l,p)).join("")}${last.length?`<p class="last">Not done yet from last time</p>${last.map(f=>fixRow(l,f)).join("")}`:""}</div>`);
+  }
+  if(rows.length)out.push(`<div class="upday"><h3>${daysAway(d)<2?nice(d):fmt(day(d),LONG)} ${dayTag(d)}</h3><div>${rows.join("")}</div></div>`);
+ });
+ return `<section class="coming"><h2>Get ready</h2>${out.length?out.join(""):`<p class="meta">Nothing to print or set up for the next school days.</p>`}</section>`;
+}
+// The same checklist on the lesson itself, with what happened last time.
+function beforeYouTeach(l){
+ const all=new Map();
+ if(l.start)for(let d=isSchool(l.start)?l.start:nextSchool(l.start),i=0;d<=(l.end||l.start)&&i<15;d=nextSchool(d),i++)prepFor(l,d).forEach(p=>all.set(p.key,p));
+ else prepFor(l,homeDay()).forEach(p=>all.set(p.key,p));
+ const fixes=fixesFor(l),past=taughtBefore(l),open=fixes.filter(f=>!f.done),done=fixes.filter(f=>f.done);
+ return `<section class="before"><h2>Before you teach</h2>${all.size?[...all.values()].map(p=>prepRow(l,p)).join(""):`<p class="meta">Nothing to print or set up.</p>`}
+ <p><button data-act="addprep">Add something to get ready</button></p>
+ ${open.length?`<p class="last">Not done yet from last time</p>${open.map(f=>fixRow(l,f)).join("")}`:""}
+ ${done.length?`<details><summary>${done.length} change${done.length>1?"s":""} from last time already made</summary>${done.map(f=>fixRow(l,f)).join("")}</details>`:""}
+ ${past.length?`<details><summary>Taught before: notes and reflection</summary>${past.map(h=>`<div class="past"><h3>${esc(h.title)}${h.start?`, ${dates(h)} ${day(h.start).getFullYear()}`:""}</h3>${h.notes?`<p>${esc(h.notes)}</p>`:""}${h.reflection?`<p>${esc(h.reflection)}</p>`:""}</div>`).join("")}</details>`:""}</section>`;
+}
+// Teaching again keeps the old dates and reflection as a record and starts a clean run.
+const lengthOf=l=>l.end&&l.end>l.start?between(l.start,l.end)+1:1;
+function rerun(l,start,end){
+ (l.runs??=[]).push({start:l.start,end:l.end||"",status:l.status,reflection:l.reflection||""});
+ Object.assign(l,{start,end:end===start?"":end,status:"Not started",reflection:"",ready:[],updated:Date.now()});
+}
+function withUndo(list,change,message){
+ const was=list.map(l=>[l,JSON.stringify(l)]);
+ change();save();render();
+ toast(message,()=>{for(const [l,old] of was){for(const k in l)delete l[k];Object.assign(l,JSON.parse(old),{updated:Date.now()})}save();render()});
+}
+const schoolFrom=d=>isSchool(d)?d:nextSchool(d);
+function teachAgain(l){
+ ask("Teach again",`<p class="meta">${esc(l.title)} was taught ${dates(l)}. That date and its reflection are kept with the lesson.</p><label>First day this time<input type="date" name="date" min="${esc(nextSchool(l.end||l.start))}" required></label>`,"Schedule",f=>{
+  if(!f.date||f.date<=(l.end||l.start))return note("Pick a date after the last time");
+  const start=schoolFrom(f.date),end=shift(start,lengthOf(l)-1);
+  withUndo([l],()=>rerun(l,start,end),`Scheduled <b>${esc(l.title)}</b> again from ${short(start)}`);
+ });
+}
+// Lays a whole class or unit onto new dates in the same order.
+function planAgain(course,unit,from){
+ const list=lessons.filter(l=>l.course===course&&(!unit||l.unit===unit)&&!l.hidden&&l.start&&(l.end||l.start)<from).sort((a,b)=>a.start.localeCompare(b.start));
+ let next=schoolFrom(from),prev=null;
+ return list.map(l=>{
+  const start=prev&&prev.was===l.start?prev.start:next,end=shift(start,lengthOf(l)-1);
+  if(nextSchool(end)>next)next=nextSchool(end);
+  prev={was:l.start,start};
+  return {l,start,end};
+ });
+}
+function classAgain(){
+ const d=$("#dlg");
+ d.innerHTML=`<form method="dialog"><h1>Teach a class again</h1><label>Class<select name="course">${COURSES.map(c=>`<option>${c}</option>`).join("")}</select></label><label>Unit<select name="unit"></select></label><label>First day<input type="date" name="from" required></label><p class="meta" id="againinfo"></p><button class="primary" value="ok">Schedule</button><button class="quiet" value="cancel" formnovalidate>Cancel</button></form>`;
+ const [course,unit,from]=["course","unit","from"].map(n=>d.querySelector(`[name=${n}]`));
+ let plan=[];
+ const draw=()=>{
+  plan=from.value?planAgain(course.value,unit.value,from.value):[];
+  d.querySelector(".primary").disabled=!plan.length;
+  d.querySelector("#againinfo").textContent=!from.value?"Lessons keep their order and length, and skip days off. Old dates and reflections are kept.":plan.length?`Schedules ${plan.length} lesson${plan.length>1?"s":""}, ${short(plan[0].start)} to ${short(plan.map(p=>p.end).sort().at(-1))}. You can undo this.`:"No lessons from before that date.";
+ };
+ const units=()=>{unit.innerHTML=`<option value="">All units</option>`+unitsOf(course.value).map(u=>`<option>${esc(u)}</option>`).join("");draw()};
+ course.addEventListener("change",units);unit.addEventListener("change",draw);from.addEventListener("input",draw);
+ d.onclose=()=>{if(d.returnValue==="ok"&&plan.length)withUndo(plan.map(p=>p.l),()=>plan.forEach(p=>rerun(p.l,p.start,p.end)),`Scheduled ${plan.length} lessons again`)};
+ d.returnValue="";d.showModal();units();
 }
 // Snow day: each class slides one school day, up to its first open day, which absorbs it.
 function snowPlan(date){
@@ -761,7 +888,8 @@ document.addEventListener("pointerdown",e=>{
  const el=e.target.closest(".ev,.block");
  if(!el||e.button||e.target.closest(".go")||!e.isPrimary)return;
  const lesson=lessons.find(x=>x.id===el.dataset.id),from=dayAt(e.clientX,e.clientY);
- if(!lesson?.start||!from)return;
+ // Earlier times a lesson was taught are a record, so they stay where they were.
+ if(!lesson?.start||!from||runAt(lesson,from.date)?.start!==lesson.start)return;
  drag={el,lesson,from:from.date,x:e.clientX,y:e.clientY,on:false};
  // On a touch screen, press and hold first so swiping still scrolls.
  if(e.pointerType==="touch")drag.hold=setTimeout(lift,350);
@@ -781,11 +909,13 @@ document.addEventListener("dragstart",e=>{if(e.target.closest?.(".ev,.block"))e.
 document.addEventListener("contextmenu",e=>{if(drag)e.preventDefault()});
 const isDay=p=>isHead(p)||/^Day \d/.test(p.time);
 const isHead=p=>!p.time&&!p.resource&&/^(Day \d|Honors:|Regular ed:)/.test(p.activity);
+// Which day of the lesson a date is, counting school days.
+const dayNo=(l,at)=>{let n=0;for(let d=day((runAt(l,at)||l).start);iso(d)<=at;d=add(d,1))if(isSchool(iso(d)))n++;return n};
 // Lessons with "Day 1", "Day 2" headings show only the steps for the day being viewed.
 function stepsOn(l,at){
  const plan=l.plan||[],heads=plan.filter(isDay);
  if(!heads.length||heads.some(p=>!(p.time||p.activity).startsWith("Day")))return plan;
- let n=0;for(let d=day(l.start);iso(d)<=iso(at);d=add(d,1))if(isSchool(iso(d)))n++;
+ const n=dayNo(l,at instanceof Date?iso(at):at);
  const from=plan.findIndex(p=>isDay(p)&&(p.time||p.activity).match(/\d+/)[0]==n);
  if(from<0)return [];
  const to=plan.findIndex((p,i)=>i>from&&isDay(p));
@@ -800,15 +930,16 @@ function lesson(id){
  };
  const sib=lessons.filter(x=>x.course===l.course&&!x.hidden).map((x,i)=>[x,i]).sort(([a,i],[b,j])=>(a.start||"9999").localeCompare(b.start||"9999")||i-j).map(([x])=>x),at=sib.indexOf(l),before=sib[at-1],after=sib[at+1];
  const q=`?course=${encodeURIComponent(l.course)}`;
- main.innerHTML=`<div class="crumbs"><a href="#topics${q}">${esc(l.course)}</a><span>/</span><a href="#topics${q}&unit=${encodeURIComponent(l.unit)}">${esc(l.unit)}</a><span class="saved" id="saved" role="status">✓ Saved</span><span class="push"></span><button data-act="print">${I("print")}Print plan</button><button class="primary" data-go="present/${esc(l.id)}" data-date="${l.start||""}">${I("play")}Start class</button></div><div class="title" ${paint(l.course)}><div><p><span class="course" ${paint(l.course)}>${esc(l.course)}</span>${chip(l)}</p><h1>${esc(l.title)}</h1></div><div class="fields">
+ main.innerHTML=`<div class="crumbs"><a href="#topics${q}">${esc(l.course)}</a><span>/</span><a href="#topics${q}&unit=${encodeURIComponent(l.unit)}">${esc(l.unit)}</a><span class="saved" id="saved" role="status">✓ Saved</span><span class="push"></span>${l.start?`<button data-act="again">Teach again</button>`:""}<button data-act="print">${I("print")}Print plan</button><button class="primary" data-go="present/${esc(l.id)}" data-date="${l.start||""}">${I("play")}Start class</button></div><div class="title" ${paint(l.course)}><div><p><span class="course" ${paint(l.course)}>${esc(l.course)}</span>${chip(l)}</p><h1>${esc(l.title)}</h1></div><div class="fields">
  <label>Start date<input type="date" data-field="start" value="${esc(l.start)}"></label>
  <label>End date<input type="date" data-field="end" value="${esc(l.end)}"></label>
  <label>Status<select data-field="status" data-status="${esc(l.status)}">${STATUSES.map(s=>`<option${s===l.status?" selected":""}>${s}</option>`).join("")}</select></label>
  </div></div>
  <div class="detail"><div>
+ ${beforeYouTeach(l)}
  <section><h2>Lesson plan</h2>${(l.plan||[]).map((p,i)=>{const head=isHead(p);return `<div class="step${head?" head":""}">${[["time","Time"],["activity","Activity"],["resource","Resource"]].filter(([k])=>!head||k==="activity").map(([k,n])=>`<textarea data-row="${i}" data-col="${k}" rows="1" aria-label="${n}" placeholder="${n}">${esc(p[k])}</textarea>`).join("")}<button class="quiet" data-act="delstep" data-i="${i}" aria-label="Remove step" title="Remove step">✕</button></div>`}).join("")}
  <p><button data-act="addstep">Add step</button></p></section>
- ${[["notes","Notes"],["reflection","Reflection"]].map(([k,n])=>`<section class="text"><h2 id="${k}">${n}</h2><textarea data-field="${k}" rows="3" aria-labelledby="${k}">${esc(l[k]||"")}</textarea></section>`).join("")}
+ ${[["notes","Notes"],["reflection",l.runs?"Reflection (this time)":"Reflection"]].map(([k,n])=>`<section class="text"><h2 id="${k}">${n}</h2><textarea data-field="${k}" rows="3" aria-labelledby="${k}">${esc(l[k]||"")}</textarea></section>`).join("")}
  </div><aside>
  <section><h2>Materials and links</h2>${l.links.length?"":`<p class="meta">Nothing linked yet.</p>`}${group("","plan notion")}${group("","material")}<p><button data-act="addlink">Add link</button></p>${group("IEP copies","iep")}</section>
  </aside></div>
@@ -830,13 +961,13 @@ function topics(q){
  ${["course","unit","search","sort"].some(k=>q.get(k))?`<button class="quiet" data-act="clear">Clear filters</button>`:""}
  <span class="push"></span><span id="listbar"></span><button class="primary" data-act="new">${I("plus")}Add lesson</button></div>
  <p class="count-line" id="count-line" aria-live="polite"></p><div id="list"></div>
- <p class="bar"><button class="quiet" data-act="export">Download backup</button><button class="quiet" data-act="import">Import lessons file</button></p>`;
+ <p class="bar"><button class="quiet" data-act="export">Download backup</button><button class="quiet" data-act="import">Import lessons file</button><button class="quiet" data-act="classagain">Teach a class again</button></p>`;
  list(q);
 }
 function list(q){
  filters.set(q);
  const course=q.get("course"),unit=q.get("unit"),text=(q.get("search")||"").toLowerCase(),n=+q.get("show")||60;
- const match=lessons.filter(l=>(!course||l.course===course)&&(!unit||l.unit===unit)&&(!text||[l.title,l.unit,l.notes,l.reflection,...(l.plan||[]).flatMap(p=>[p.activity,p.resource]),...l.links.map(k=>k.label)].join(" ").toLowerCase().includes(text)));
+ const match=lessons.filter(l=>(!course||l.course===course)&&(!unit||l.unit===unit)&&(!text||[l.title,l.unit,l.notes,l.reflection,...(l.runs||[]).map(r=>r.reflection),...(l.plan||[]).flatMap(p=>[p.activity,p.resource]),...l.links.map(k=>k.label)].join(" ").toLowerCase().includes(text)));
  const hidden=match.filter(l=>l.hidden).length,found=showHidden?match:match.filter(l=>!l.hidden);
  const sort=q.get("sort")||"",key={name:l=>l.title.trim().toLowerCase(),date:l=>l.start||"9999",status:l=>STATUSES.indexOf(l.status)}[sort];
  // A search or a chosen unit always shows its lessons, collapsed or not.
@@ -922,6 +1053,9 @@ document.addEventListener("click",e=>{
  const r=route(),l=lessons.find(x=>x.id===r.id);
  switch(b.dataset.act){
   case "import":$("#file").click();break;
+  case "again":teachAgain(l);break;
+  case "classagain":classAgain();break;
+  case "addprep":ask("Get ready",`<label>Kind<select name="type"><option value="print">Print</option><option value="setup">Set up</option></select></label><label>What<input name="text" required></label>`,"Add",f=>{(l.prep??=[]).push(f);save(l);render()});break;
   case "sync":setup();break;
   case "color":pickColor(b.dataset.course);break;
   case "snow":snowDialog();break;
@@ -970,6 +1104,13 @@ document.addEventListener("change",e=>{
  const t=e.target,r=route();
  if(t.id==="jump"){if(t.value)go("calendar",{view:r.q.get("view")||"month",date:t.value});return}
  if(r.view==="lesson"&&(t.dataset.field||t.dataset.col))setTimeout(flashSaved);
+ if(t.dataset.tick){
+  const l=byId(t.dataset.id),key=t.dataset.key,y=scrollY,open=[...main.querySelectorAll("details")].map(x=>x.open);
+  const set=v=>{if(t.dataset.tick==="fix")(l.acted??={})[key]=v;else l.ready=[...(l.ready||[]).filter(k=>k!==key),...(v?[key]:[])];save(l);render();main.querySelectorAll("details").forEach((x,i)=>x.open=!!open[i]);scrollTo(0,y)};
+  set(t.checked);
+  if(r.view==="home"&&t.checked)toast("Checked off",()=>set(false));
+  return;
+ }
  if(t.dataset.field){const l=lessons.find(x=>x.id===(t.dataset.id||r.id)),y=scrollY;l[t.dataset.field]=t.value;if(l.end&&l.end<l.start)l.end="";save(l);if(t.tagName!=="TEXTAREA"){render();scrollTo(0,y)}}
  if(t.dataset.col){const l=lessons.find(x=>x.id===r.id);l.plan[t.dataset.row][t.dataset.col]=t.value;save(l)}
  if(t.dataset.filter){r.q.set(t.dataset.filter,t.value);if(t.dataset.filter==="course")r.q.delete("unit");r.q.delete("show");go("topics",Object.fromEntries(r.q))}
